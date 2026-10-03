@@ -143,6 +143,45 @@ int main(){
     //O(N log N) com map, O(N) com unordered_map
     //versão xor: troque + por ^ e (pref - K) por (pref ^ K)
 
+    //-----existe algum subarray com soma K? (só sim/não)-----
+    //mesma ideia, mas sem contar: basta um set com os prefixos já vistos
+    //soma[l..r] = psum[r+1] - psum[l] == K  ->  psum[l] == psum[r+1] - K
+    //se (psum[r+1] - K) já apareceu antes, existe algum l que fecha a soma
+    auto existeSubarrayK = [&](const vector<ll> &ps, ll k) -> bool {
+        int tam = ps.size() - 1;         // ps tem N+1 posições
+        set<ll> vistos = {0};            // psum[0] = 0 (prefixo vazio)
+        for(int rr = 0; rr < tam; rr++){
+            ll target = ps[rr + 1] - k;
+            if(vistos.count(target)) return true;   // CHECA antes de inserir
+            vistos.insert(ps[rr + 1]);
+        }
+        return false;
+    };
+    bool achou = existeSubarrayK(psum, 18);   // v tem [5,7,2,4] = 18 -> true
+    //O(N log N) com set, O(N) médio com unordered_set
+    //ORDEM importa: checar ANTES de inserir ps[r+1]. se inserisse antes,
+    //com K = 0 o prefixo acharia ele mesmo e daria true sempre
+    //(checando antes, só enxerga prefixos com l <= r -> subarray não vazio)
+    //funciona com negativos. se todos os elementos forem >= 0 também dá
+    //com two pointers em O(N) e sem memória extra
+
+    //-----achar QUAL é o subarray (devolver l e r)-----
+    //troca o set por map: prefixo -> índice onde apareceu
+    //(se o prefixo se repete, tanto faz qual índice guardar para achar UM)
+    auto achaSubarrayK = [&](const vector<ll> &ps, ll k) -> pair<int,int> {
+        int tam = ps.size() - 1;
+        map<ll,int> onde;
+        onde[0] = 0;                     // psum[0] está no índice 0
+        for(int rr = 0; rr < tam; rr++){
+            auto it = onde.find(ps[rr + 1] - k);
+            if(it != onde.end()) return {it->second, rr};   // intervalo [l, r]
+            onde[ps[rr + 1]] = rr + 1;
+        }
+        return {-1, -1};                 // não existe
+    };
+    pair<int,int> lr = achaSubarrayK(psum, 18);   // soma[l..r] = 18
+    //o l devolvido é o índice no psum, que é o início do subarray em v
+
     //-----subarrays com soma divisível por M-----
     //soma[l..r] % M == 0  <->  P[l] % M == P[r+1] % M
     int M = 5;
@@ -207,6 +246,7 @@ int main(){
 
     cout << soma << " " << soma1 << " " << xr << " " << qa << " "
          << qtd_pares << " " << somaRet << " " << ans << " " << pares << " "
-         << melhor << " " << maior_len << " " << media << "\n";
+         << melhor << " " << maior_len << " " << media << " "
+         << achou << " " << lr.first << " " << lr.second << "\n";
     return 0;
 }

@@ -1,0 +1,19 @@
+//verificar todas as permutações
+//complexidade O(N!)
+
+//usar o next_permutation (transforma uma sequencia na proxima permutação lexicografica)
+//e retorna true se existir proxima
+//se nao existir ele transforma na sequecia inicial(ordenada) e retorna false
+
+vector<int> v = {1, 2, 3};
+// 1. Garanta que o vetor esteja ordenado
+sort(v.begin(), v.end());
+
+// 2. Use o loop do-while para iterar
+// por todas as permutações
+do {
+    for (auto e : v){
+      cout << e << ' ';
+    }
+    cout << endl;
+} while (next_permutation(v.begin(), v.end()));

@@ -48,6 +48,16 @@ void modelo_backtrack(/* estado atual */) {
     */
 }
 
+//RECEITA DE BOLO
+
+//Identifique: O problema pede para "gerar todos...", "encontrar um caminho...", "verificar se é possível..."?
+//As restrições são pequenas (ex: N <= 20)? -> Provavelmente backtracking.
+//Defina o Estado: "Quais parâmetros minha função backtrack() precisa?" (Ex: index, soma_atual, linha_atual).
+//Defina as Transições: "Quais são minhas escolhas em cada estado?"
+//(Ex: "tentar todas as colunas", "incluir ou não incluir o item", "tentar todos os vizinhos no grafo").
+//Isso será seu loop for ou suas chamadas recursivas.
+
+
 
 // SLIDE 54: ESTADOS
 // - PERGUNTA-CHAVE: "O que eu preciso saber agora para tomar a próxima decisão?"[cite: 3]
@@ -80,61 +90,62 @@ void modelo_backtrack(/* estado atual */) {
 //   Se soma_atual > alvo: é impossível voltar a ter uma soma menor (pois só somamos positivos).
 //   Logo, fazemos 'return' imediatamente, economizando tempo exponencial[cite: 3]!
 
+//----- EXEMPLO ------
 
-// ===================== EXEMPLO PRÁTICO COMPLETO: SUBSET SUM =====================
-// Dado um conjunto de números inteiros positivos e um valor 'alvo',
-// encontre todos os subconjuntos cuja soma seja exatamente igual a 'alvo'[cite: 3].
+// ==================== backtracking.cpp ====================
 
-int N_elem = 4;
-vector<int> v = {2, 4, 6, 8};
-int alvo = 10;
-
-vector<int> subset_atual; // Armazena a solução parcial atual
-
-// Função recursiva representando o estado (idx, soma_atual)[cite: 3]
-void subset_sum(int idx, int soma_atual) {
-
-    // [SLIDE 57] PODA (PRUNING): Se a soma já ultrapassou o alvo, para a busca aqui[cite: 3]
-    if (soma_atual > alvo) {
-        return; // Corte de ramo: economiza visitas desnecessárias[cite: 3]
+void backtrack( /* estado atual */ ) {
+    // 1. Caso Base: É uma solução completa e válida?
+    if (é_solucao_completa(estado_atual)) {
+        return armazenar_solucao(estado_atual);
     }
 
-    // [SLIDE 53] 1. CASO BASE (SUCESSO): Atingiu exatamente o alvo[cite: 3]
-    if (soma_atual == alvo) {
-        cout << "Subconjunto encontrado: ";
-        for (int x : subset_atual) cout << x << " ";
-        cout << "\n";
-        return;
+    // 2. Iterar sobre todas as próximas escolhas (Transições)
+    for (cada_proxima_escolha) {
+
+        // 3. Poda: A escolha é válida?
+        if (é_valida(proxima_escolha)) {
+
+            // 4. FAZER (Aplicar a transição)
+            aplica_escolha(proxima_escolha);
+
+            // 5. Recursão (Avançar para o próximo estado)
+            backtrack( /* novo estado */ );
+
+            // 6. DESFAZER (O Backtrack real)
+            desfaz_escolha(proxima_escolha);
+        }
     }
 
-    // [SLIDE 53] 1. CASO BASE (FALHA): Chegou ao fim do vetor sem atingir o alvo[cite: 3]
-    if (idx == N_elem) {
-        return;
-    }
-
-    // [SLIDE 55] TRANSIÇÕES: Duas escolhas para o elemento v[idx][cite: 3]
-
-    // --- ESCOLHA 1: INCLUIR v[idx] na soma ---
-    // [SLIDE 56] 4. FAZER: Aplica a escolha adicionando v[idx] ao estado parcial[cite: 3]
-    subset_atual.push_back(v[idx]);
-
-    // [SLIDE 53] 5. RECURSÃO: Avança para (idx + 1) com a soma atualizada[cite: 3]
-    subset_sum(idx + 1, soma_atual + v[idx]);
-
-    // [SLIDE 56] 6. DESFAZER: Remove v[idx] para restaurar o estado limpo[cite: 3]
-    subset_atual.pop_back();
-
-
-    // --- ESCOLHA 2: NÃO INCLUIR v[idx] na soma ---
-    // [SLIDE 53] 5. RECURSÃO: Apenas avança para o próximo elemento sem alterar a soma[cite: 3]
-    subset_sum(idx + 1, soma_atual);
 }
 
-int main() {
-    cout << "--- Buscando subconjuntos com soma igual a " << alvo << " ---\n";
-    
-    // Início da busca no estado inicial: índice 0, soma 0[cite: 3]
-    subset_sum(0, 0);
+//---- SUDOKU -----
 
-    return 0;
+// ==================== sudoku.cpp ====================
+
+bool check(const vector<string>& board, int row, int col, char c) {
+    for (int i = 0; i < 9; i++) {
+        if (board[row][i] == c) return false;
+        if (board[i][col] == c) return false;
+        if (board[3 * (row / 3) + i / 3][3 * (col / 3) + i % 3] == c)
+            return false;
+    }
+    return true;
+}
+
+bool solveSudoku(vector<string>& board, int i = 0, int j = 0) {
+    if (i == 9) return true;
+    if (j == 9) return solveSudoku(board, i + 1, 0);
+
+    if (board[i][j] != '.') return solveSudoku(board, i, j + 1);
+
+    for (char c = '1'; c <= '9'; c++) {
+        if (check(board, i, j, c)) {
+            board[i][j] = c;
+            if (solveSudoku(board, i, j + 1)) return true;
+            board[i][j] = '.';
+        }
+    }
+
+    return false;
 }

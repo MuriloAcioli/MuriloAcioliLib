@@ -80,6 +80,8 @@ int n;
         v.push_back(b);
     }
 
+    //ficar atento pq as vezes o intervalo tem q decrementear em r+1
+
     sort(v.begin(), v.end());
     v.erase(unique(v.begin(),v.end()), v.end());
 
@@ -98,5 +100,6 @@ int n;
 
    psum[0] = contador[0];
    for(int i=1;i<=sz;i++){
+       //ficar atento se i nao pode ser negativo
     psum[i] = contador[i] + psum[i-1];
    }

@@ -83,6 +83,8 @@ int n;
     }
 
     //ficar atento pq as vezes o intervalo tem q decrementear em r+1
+//Use r+1 para itens discretos (como páginas) onde o último elemento faz parte da contagem,
+//e use r para medidas contínuas (como tempo) onde o evento simplesmente acaba naquele exato instante.
 
     sort(v.begin(), v.end());
     v.erase(unique(v.begin(),v.end()), v.end());

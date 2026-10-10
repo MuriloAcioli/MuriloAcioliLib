@@ -149,3 +149,164 @@ bool solveSudoku(vector<string>& board, int i = 0, int j = 0) {
 
     return false;
 }
+
+
+//-------- exemplo path description --------
+
+#include<bits/stdc++.h>
+using namespace std;
+
+string s;
+
+const int dx[] = {1,0,0,-1};
+const int dy[] = {0,1,-1,0};
+const char dd[] = {'D','R','L','U'};
+
+int grid[9][9];
+
+bool valid(int x, int y){
+
+    if(grid[x][y]==0){
+        return true;
+    }
+
+    return false;
+}
+
+int freeNeighbors(int x, int y){
+
+    int c = 0;
+
+    for(int d=0;d<4;d++){
+        if(valid(x+dx[d], y+dy[d])){
+            c++;
+        }
+    }
+
+    return c;
+}
+
+bool split(int i, int j, int last){
+
+    if(last < 0){
+        return false;
+    }
+
+    if(valid(i+dx[last], j+dy[last])){
+        return false;
+    }
+
+    int a, b;
+
+    if(last == 0 || last == 3){
+        a = 1;
+        b = 2;
+    }
+    else{
+        a = 0;
+        b = 3;
+    }
+
+    if(valid(i+dx[a], j+dy[a]) && valid(i+dx[b], j+dy[b])){
+        return true;
+    }
+
+    return false;
+}
+
+bool deadEnd(int i, int j){
+
+    int forced = 0;
+
+    for(int d=0;d<4;d++){
+        int ax = i + dx[d], ay = j + dy[d];
+
+        if(!valid(ax, ay)){
+            continue;
+        }
+
+        if(ax==7 && ay==1){
+            continue;
+        }
+
+        int f = freeNeighbors(ax, ay);
+
+        if(f==0){
+            return true;
+        }
+
+        if(f==1){
+            forced++;
+        }
+    }
+
+    if(forced>=2){
+        return true;
+    }
+
+    return false;
+}
+
+int resp = 0;
+
+void backtrack(int i, int j, int cont, int last){
+
+    if(i==7 && j==1){
+        if(cont==48){
+            resp++;
+        }
+        return;
+    }
+
+    if(cont==48){
+        return;
+    }
+
+    if(split(i,j,last)){
+        return;
+    }
+
+    if(deadEnd(i,j)){
+        return;
+    }
+
+    for(int d=0;d<4;d++){
+        if(s[cont]!='?' && s[cont]!=dd[d]){
+            continue;
+        }
+
+        int ax = i + dx[d], ay = j + dy[d];
+
+        if(!valid(ax, ay)){
+            continue;
+        }
+
+        grid[ax][ay] = 1;
+        backtrack(ax,ay,cont+1,d);
+        grid[ax][ay] = 0;
+    }
+
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>s;
+
+    for(int i=0;i<9;i++){
+        grid[0][i] = 1;
+        grid[8][i] = 1;
+        grid[i][0] = 1;
+        grid[i][8] = 1;
+    }
+
+    grid[1][1] = 1;
+
+    backtrack(1,1,0,-1);
+
+    cout<<resp;
+
+    return 0;
+}

@@ -107,3 +107,54 @@ int n;
        //ficar atento se i nao pode ser negativo
     psum[i] = contador[i] + psum[i-1];
    }
+
+
+
+// =====================================================================
+// COMO DESCOMPRIMIR E ACHAR OS PONTOS REAIS COM 'K' SOBREPOSIÇÕES
+// =====================================================================
+// Quando usamos compressão, o valor de psum[i] não representa apenas um ponto, 
+// mas sim o estado de TODO O INTERVALO que vai da coordenada real v[i] 
+// até um instante antes do próximo evento, em v[i+1] - 1.
+
+// REGRA DE OURO PARA O LIMITE SUPERIOR (R):
+// -> Use r+1 para itens discretos (páginas, cadeiras, índices) 
+//    onde o último elemento faz parte da contagem.
+// -> Use r para medidas contínuas (tempo, distância) 
+//    onde o evento simplesmente acaba naquele exato instante.
+
+// OBSERVAÇÃO SOBRE O DOMÍNIO:
+// Se o problema tem um limite fixo (ex: páginas de 1 a M), 
+// lembre-se de dar push_back(1) e push_back(m+1) no vetor 'v' antes de comprimir!
+
+// EXEMPLO PRÁTICO:
+// Descobrir o primeiro e o último ponto do intervalo contínuo 
+// que possui exatamente K = 0 sobreposições, limitado até o valor 'm':
+
+ll start = -1;
+ll end = -1;
+
+// O loop DEVE ir até sz - 1 (tamanho original do vetor v sem duplicatas).
+// Isso é necessário porque acessamos v[i+1] para fechar o intervalo.
+// Se iterar pelo tamanho de psum, vai acessar lixo de memória e dar WA/Segfault.
+for(ll i = 0; i < sz - 1; i++){
+    
+    // Só analisamos os pontos que estão dentro do nosso domínio válido
+    if(v[i] <= m){
+        
+        // Achamos um intervalo com exatamente a quantidade de sobreposições que queremos (K = 0)
+        if(psum[i] == 0){
+            
+            // Se for o primeiro que encontramos, marcamos o início
+            if(start == -1){
+                start = v[i];
+            }
+            
+            // Atualizamos o final continuamente. 
+            // O intervalo em que psum[i] é válido termina sempre em v[i+1] - 1
+            end = v[i+1] - 1;
+        }
+    }
+}
+
+// Resposta: o tamanho total desse buraco seria (end - start + 1)

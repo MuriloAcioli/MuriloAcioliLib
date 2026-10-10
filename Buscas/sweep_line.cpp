@@ -64,6 +64,8 @@ while(q--) {
     cout << prefixsum[(upper_bound(v.begin(), v.end(), pos) - v.begin())-1] << "\n";
 }
 
+// o valor psum[i] representa o intervalo [v[i], v[i+1] - 1] !!
+
 //exemplo de codigo meu usando isso:
 
 int n;

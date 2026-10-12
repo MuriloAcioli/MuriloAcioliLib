@@ -52,4 +52,40 @@ void bfs(){
             }
         }
     }
+
+    //------ BFS Multisource ------
+
+    //Seja um grafo com K vertices marcados
+    //Dizer pra cada vertice a menor distancia até um vertice marcado
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 2e5 + 5;
+vector<int> adj[MAXN];
+int dist[MAXN];
+
+void multisource_bfs(const vector<int>& sources) {
+    memset(dist, -1, sizeof(dist));
+    queue<int> q;
+
+    // 1. Inicia todas as fontes com distância 0 e coloca-as na fila
+    for (int s : sources) {
+        dist[s] = 0;
+        q.push(s);
+    }
+
+    // 2. BFS padrão a partir de todas as origens simultaneamente
+    while (!q.empty()) {
+        int u = q.front(); 
+        q.pop();
+
+        for (int v : adj[u]) {
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+}
 }

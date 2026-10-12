@@ -1,0 +1,113 @@
+GRAFOS 1 - CONCEITOS, TIPOS E ÁRVORES
+
+
+
+========================================
+
+1. O QUE É UM GRAFO?
+
+========================================
+
+Um grafo é uma estrutura matemática composta por vértices (ou nós) e arestas (ou ligações) que conectam pares de vértices.
+
+
+
+Componentes principais:
+
+- Vértices: Representam os objetos (por exemplo, pessoas em uma rede social ou cidades em um mapa).
+
+- Arestas: Representam as relações entre os vértices (por exemplo, a amizade entre duas pessoas ou ruas entre duas cidades).
+
+
+
+
+
+========================================
+
+2. CONCEITOS DE GRAFOS
+
+========================================
+
+- Direção: Arestas podem possuir direção (direcionadas) ou não (bidirecionais / não direcionadas).
+
+- Peso/Custo: Arestas podem possuir um valor ou custo associado.
+
+- Caminho: Sequência de arestas que levam de um nó de origem até um nó de destino.
+
+- Ciclo: Caminho fechado onde o primeiro e o último vértice coincidem, sem repetição de nenhum outro vértice intermediário.
+
+- Componentes / Conectividade:
+
+  * Dois vértices estão em componentes diferentes se não existe um caminho entre eles.
+
+  * Um grafo é conexo se, para qualquer par de nós, existe pelo menos um caminho entre eles.
+
+- Pontes (Bridges): Arestas cuja remoção aumenta o número de componentes conexos do grafo.
+
+- Graus:
+
+  * Grau de entrada: Quantidade de arestas que chegam a um nó.
+
+  * Grau de saída: Quantidade de arestas que saem de um nó.
+
+
+
+
+
+========================================
+
+3. TIPOS DE GRAFOS
+
+========================================
+
+- Grafo simples: Sem laços (arestas conectando um nó a ele mesmo) e sem arestas múltiplas.
+
+- Grafo completo: Grafo em que existe uma aresta entre todo par de vértices.
+
+- Grafo bipartido: Conjunto de vértices pode ser dividido em dois subconjuntos onde não existem arestas entre vértices do mesmo subconjunto.
+
+- DAG (Directed Acyclic Graph): Grafo direcionado que não possui ciclos.
+
+- Grid: Grafo em matriz/grade cujas arestas estão implícitas (ex: 4-adjacência ou 8-adjacência).
+
+
+
+
+
+========================================
+
+4. ÁRVORES
+
+========================================
+
+Um grafo conexo e sem ciclos é chamado de árvore.
+
+
+
+Propriedades:
+
+- Uma árvore de N vértices possui exatamente N - 1 arestas.
+
+- Existe um único caminho simples entre qualquer par de nós.
+
+- Se qualquer aresta for removida, o grafo se torna desconexo (todas as arestas são pontes).
+
+- Se qualquer aresta for adicionada, forma-se um ciclo.
+
+
+
+Árvore Enraizada:
+
+Árvore em que um nó específico é escolhido para ser a "raiz".
+
+Dado um vértice V:
+
+- Pai: Vértice diretamente acima de V.
+
+- Filhos: Vértices diretamente abaixo de V.
+
+- Ancestrais: Todos os vértices no caminho de V até a raiz.
+
+- Subárvore: Conjunto de nó V e todos os seus descendentes.
+
+- Folha: Vértice que não possui nenhum filho.

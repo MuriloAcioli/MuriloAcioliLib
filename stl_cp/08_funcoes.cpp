@@ -94,6 +94,21 @@ int main(){
     //complexidade O(N)
     // (reverse recebe só 2 argumentos)
 
+    //char pra letra e vice e versa
+    //a = 1, b = 2....
+
+        // Ex: 1 -> 'a', 2 -> 'b'
+    char numeroParaLetra(int n) {
+        return 'a' + (n - 1);
+    }
+
+
+    // Ex: 'a' -> 1, 'b' -> 2
+    int letraParaNumero(char c) {
+        return (c - 'a') + 1;
+    }
+    
+
     //-----min e max-----
     int mn = *min_element(vec.begin(), vec.end());
     int mx = *max_element(vec.begin(), vec.end());

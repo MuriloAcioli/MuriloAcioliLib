@@ -275,3 +275,34 @@ int main(){
 
     return 0;
 }
+
+
+//-----------------------------------------------------------
+//----- usando backtracking para marcar um caminho na dfs----
+//------ marcando o diametro --------------------------------
+
+//aux é o tamanho do diametro
+bool dfs2(ll u, ll aux, ll dist = 0){
+    vis[u] = true;
+ 
+    vertices.push_back(u);
+    
+    pll res = {dist, u};
+    
+    if(dist==aux){
+        return true;
+    }
+ 
+    for(ll v : adj[u]){
+        if(!vis[v]){
+            if(dfs2(v, aux, dist+1)){
+                return true;
+            }
+        }
+    }
+ 
+    vis[u] = false;
+    vertices.pop_back();
+    return false;
+ 
+}

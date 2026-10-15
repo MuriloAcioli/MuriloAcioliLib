@@ -101,6 +101,128 @@ int dfs(int u, int p) {
 
 
 
+// =============================================================================
+// DFS EM GRID (Busca em Profundidade em Matriz / Labirinto)
+// =============================================================================
+// COMPLEXIDADE: O(R * C) -> Linhas * Colunas.
+// USO CLÁSSICO: Contar "ilhas" (Connected Components), Flood Fill, labirintos.
+// =============================================================================
+
+const int MAXR = 1005;
+const int MAXC = 1005;
+
+char grid[MAXR][MAXC];    // Nosso mapa em 2D (ex: '#' pra parede, '.' pra caminho)
+bool visGrid[MAXR][MAXC]; // Array de visitados (o passaporte versão 2D)
+int R, C;                 // Limites da matriz (quantidade de linhas e colunas)
+
+// Vetores de direção: Cima, Baixo, Esquerda, Direita
+// Dica de ouro: facilita MUITO para não precisar escrever 4 'ifs' diferentes!
+int dx[] = {-1, 1, 0, 0};
+int dy[] = {0, 0, -1, 1};
+
+// Função auxiliar para saber se posso pisar na próxima célula
+bool valido(int x, int y) {
+    // Se saiu das bordas do mapa, não pode!
+    if (x < 0 || x >= R || y < 0 || y >= C) return false;
+    // Se já foi visitado, não pode!
+    if (visGrid[x][y]) return false;
+    // Se for uma parede/obstáculo, não pode!
+    if (grid[x][y] == '#') return false; 
+    
+    return true;
+}
+
+void dfsGrid(int x, int y) {
+    // 1. Acabei de pisar na célula (x, y), carimbo o passaporte!
+    visGrid[x][y] = true;
+
+    // 2. Olho para os 4 lados usando nossos vetores de direção
+    for (int i = 0; i < 4; i++) {
+        int nx = x + dx[i];
+        int ny = y + dy[i];
+
+        // 3. Se a célula vizinha for válida, eu mergulho nela!
+        if (valido(nx, ny)) {
+            dfsGrid(nx, ny);
+        }
+    }
+}
+
+
+//-------------------------------------------------------
+//------- Encontrar ciclos usando DFS em GRID -----------
+//-------------------------------------------------------
+// USO CLÁSSICO: Descobrir se dá para dar uma volta completa no grid
+// passando apenas por células de uma mesma cor/tipo (Ex: Codeforces 510B).
+//-------------------------------------------------------
+
+// px e py guardam de onde eu acabei de vir (o "pai"), para não voltar dando ré!
+bool dfsCicloGrid(int x, int y, int px = -1, int py = -1) {
+    // 1. Marca a célula atual como visitada
+    visGrid[x][y] = true; 
+
+    // 2. Olha para os 4 lados
+    for (int i = 0; i < 4; i++) {
+        int nx = x + dx[i];
+        int ny = y + dy[i];
+
+        // Verifica se tá dentro do mapa e se pertence ao mesmo componente (ex: mesma letra)
+        if (nx >= 0 && nx < R && ny >= 0 && ny < C && grid[nx][ny] == grid[x][y]) {
+            
+            // 3. Se o vizinho JÁ FOI VISITADO e NÃO É DE ONDE EU VIM...
+            if (visGrid[nx][ny]) {
+                if (nx != px || ny != py) {
+                    return true; // Bateu em si mesmo: ACHOU CICLO!
+                }
+            } 
+            // 4. Se não foi visitado, continua a busca informando que eu (x, y) sou o pai
+            else {
+                if (dfsCicloGrid(nx, ny, x, y)) {
+                    return true; // Se o filho achou ciclo, repasso o "true" pra cima
+                }
+            }
+        }
+    }
+
+    return false; // Beco sem saída, não formou ciclo por este caminho
+}
+
+/*
+// EXEMPLO DE USO NA MAIN (Procurando ciclos em qualquer lugar do grid):
+int main() {
+    cin >> R >> C;
+    for(int i = 0; i < R; i++) {
+        for(int j = 0; j < C; j++) {
+            cin >> grid[i][j];
+        }
+    }
+
+    bool tem_ciclo = false;
+
+    // Precisa testar partir de TODAS as células que ainda não foram visitadas
+    // pois o grid pode estar dividido em vários pedaços (componentes desconexos)
+    for(int i = 0; i < R; i++) {
+        for(int j = 0; j < C; j++) {
+            if(!visGrid[i][j]) {
+                if(dfsCicloGrid(i, j)) {
+                    tem_ciclo = true;
+                    break;
+                }
+            }
+        }
+        if(tem_ciclo) break;
+    }
+
+    if(tem_ciclo) cout << "Yes\n";
+    else cout << "No\n";
+
+    return 0;
+}
+*/
+
+
+
+
 //-------------------------------------------------------
 //codigo meu pra calcular diametro de arvore usando dfs:
 //-------------------------------------------------------

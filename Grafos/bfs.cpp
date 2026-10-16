@@ -136,3 +136,60 @@ void bfs(vector<pii>& fontes){
 //Uso: fontes = todas as celulas marcadas (ex: grid[i][j] == 'S')
 //dist[x][y] == -1 no final -> celula inalcancavel
 //Complexidade: O(n*m), cada celula entra na fila no maximo 1 vez
+
+
+//------ BFS: reconstruir o menor caminho ------
+
+//Ideia: guardar em pdir[x][y] o indice i da direcao usada pra chegar na celula
+//Como a BFS acha cada celula pela primeira vez pelo menor caminho, pdir ja guarda o caminho minimo
+//Pra reconstruir: parte do destino, desfaz o movimento (x -= dx[i], y -= dy[i]) ate chegar na origem
+//O caminho sai de tras pra frente, entao inverte no final
+
+int dist[MAXN][MAXN];  //dist == -1 -> nao visitado
+int pdir[MAXN][MAXN];  //indice da direcao usada pra chegar na celula
+
+int dx[] = {1, -1, 0, 0};
+int dy[] = {0, 0, 1, -1};
+char dir[] = {'D', 'U', 'R', 'L'}; //x = linha, y = coluna, os 3 arrays alinhados pelo indice
+
+void bfs(int sx, int sy){
+    memset(dist, -1, sizeof(dist));
+    queue<pii> q;
+    dist[sx][sy] = 0;
+    q.push({sx, sy});
+
+    while(!q.empty()){
+        auto [x, y] = q.front(); q.pop();
+        for(int i = 0; i < 4; i++){
+            int ax = x + dx[i], ay = y + dy[i];
+            if(inRange(ax, ay) && dist[ax][ay] == -1){
+                dist[ax][ay] = dist[x][y] + 1;
+                pdir[ax][ay] = i; //salva como chegou aqui
+                q.push({ax, ay});
+            }
+        }
+    }
+}
+
+string build(int fx, int fy){
+    string path = "";
+    int x = fx, y = fy;
+    while(dist[x][y] != 0){ //dist == 0 -> chegou na origem
+        int i = pdir[x][y];
+        path += dir[i];
+        x -= dx[i];
+        y -= dy[i];
+    }
+    reverse(path.begin(), path.end());
+    return path;
+}
+
+//Uso: bfs(sx, sy); string path = build(fx, fy);
+//path.size() == dist[fx][fy]
+//Destino inalcancavel (dist == -1): checar antes de chamar build
+//Se a origem ja e o destino: path vazio
+//Complexidade: O(n*m) a BFS, O(tamanho do caminho) o build
+
+//Variacao: precisa de dist? troca por pai[x][y] = {px, py} e anda pai ate a origem
+//Variacao: varias origens (multisource) -> marcar as origens com um valor especial em pdir (ex: -2)
+//e parar o build quando pdir == -2, ja que dist == 0 vale pra todas as origens

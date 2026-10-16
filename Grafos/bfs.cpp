@@ -89,3 +89,50 @@ void multisource_bfs(const vector<int>& sources) {
     }
 }
 }
+
+
+//------ BFS Multisource em grid ------
+
+//Seja um grid com K celulas marcadas (fontes)
+//Dizer pra cada celula a menor distancia ate uma fonte
+//Ideia: todas as fontes entram na fila com dist 0, depois e um BFS normal
+
+char grid[MAXN][MAXN];
+int dist[MAXN][MAXN]; //dist == -1 -> nao visitado (substitui o vis)
+
+int dx[] = {0, 0, 1, -1};
+int dy[] = {1, -1, 0, 0};
+
+bool inRange(int x, int y){
+    if(x < 0 || x >= n || y < 0 || y >= m){
+        return false;
+    }
+    return true;
+}
+
+void bfs(vector<pii>& fontes){
+    memset(dist, -1, sizeof(dist)); //memset so funciona com 0 e -1
+    queue<pii> q;
+
+    //1. todas as fontes comecam com dist 0 e entram na fila
+    for(auto [x, y] : fontes){
+        dist[x][y] = 0;
+        q.push({x, y});
+    }
+
+    //2. BFS padrao, expande todas as fontes ao mesmo tempo
+    while(!q.empty()){
+        auto [x, y] = q.front(); q.pop();
+        for(int i = 0; i < 4; i++){
+            int ax = x + dx[i], ay = y + dy[i];
+            if(inRange(ax, ay) && dist[ax][ay] == -1 && grid[ax][ay] == '.'){
+                dist[ax][ay] = dist[x][y] + 1;
+                q.push({ax, ay});
+            }
+        }
+    }
+}
+
+//Uso: fontes = todas as celulas marcadas (ex: grid[i][j] == 'S')
+//dist[x][y] == -1 no final -> celula inalcancavel
+//Complexidade: O(n*m), cada celula entra na fila no maximo 1 vez

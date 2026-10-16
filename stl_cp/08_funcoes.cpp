@@ -59,6 +59,23 @@ int main(){
     //complexidade O(N)
     // isso é a "compressão de coordenadas" (junto com lower_bound)
 
+
+    // Calcula (base^exp) % mod em tempo O(log exp)
+    long long power(long long base, long long exp, long long mod) {
+        long long res = 1;
+        base %= mod; // Garante que a base inicial e menor que o mod
+    
+        while (exp > 0) {
+            if (exp % 2 == 1) {
+                res = (res * base) % mod;
+            }
+            base = (base * base) % mod;
+            exp /= 2;
+        }
+        return res;
+    }
+
+    
     //----binary search-----  (vetor precisa estar ORDENADO)
     vec = {1, 2, 2, 2, 5, 8};
     //ver se o elemento x está

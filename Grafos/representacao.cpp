@@ -63,3 +63,27 @@ vector<pii> adj[MAXSZ];
 void addEdge(int u, int v, int w){
     adj[u].push_back({v, w});
 }
+
+
+
+// mapeamento de estados 2d -> 1d (tecnica de id)
+
+const int MAXSZ = 1e6 + 5; // N * W
+int n, w;
+
+// u e 1-indexed (1..N), d e 0-indexed (0..W-1)
+int getId(int u, int d, int w){
+    return (u - 1) * w + d;
+}
+
+// para recuperar o par original dentro da busca:
+// int u = (id / w) + 1;
+// int d = id % w;
+
+vector<int> adj[MAXSZ];
+
+void addEdge2D(int u1, int d1, int u2, int d2, int w_dias){
+    int u_id = getId(u1, d1, w_dias);
+    int v_id = getId(u2, d2, w_dias);
+    adj[u_id].push_back(v_id);
+}

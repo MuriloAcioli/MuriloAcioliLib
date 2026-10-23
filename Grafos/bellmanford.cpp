@@ -21,3 +21,63 @@ for(int rep = 0; rep < n - 1; rep++)         // Corre N-1 iterações
 for(auto [u, v, w] : edges)                  // Executa mais uma iteração sobre todas as arestas
     if(dist[v] > dist[u] + w)                // Se a distância ainda for capaz de diminuir
         cicloNegativo = true;                // Confirma-se a presença de um ciclo negativo
+
+
+//-----------------------------------------------------------------------------------
+
+
+/*
+ * BELLMAN-FORD COM RECONSTRUÇÃO DE CICLO NEGATIVO
+ *
+ * - Arestas: guardadas em vector<Edge>. Têm de ser DIRECIONADAS (aresta negativa bidirecional já é ciclo negativo).
+ * - dist começa com 0 em todos os nós (e não INF): acha ciclo negativo em qualquer parte do grafo, não só
+ *   nos alcançáveis de 's', e evita INF + w estourar.
+ * - Roda N iterações. Se na N-ésima ainda houve relaxamento, existe ciclo negativo.
+ * - 'last' (último nó relaxado na N-ésima iteração) é alcançado pelo ciclo, mas pode NÃO estar nele.
+ *   Voltar N vezes pelos pais garante cair dentro do ciclo.
+ * - Se uma iteração não relaxar nada, para: não há ciclo negativo.
+ * - Só ciclos alcançáveis de 's': dist = INF, dist[s] = 0 e pular arestas com dist[u] == INF.
+ * - Complexidade: O(V * E)
+ */
+
+struct Edge {
+    int u, v;                                // Origem e destino (direcionada)
+    ll w;                                    // Peso (pode ser negativo)
+};
+
+vector<Edge> edges;                          // Todas as arestas do grafo
+
+vector<int> find_negative_cycle(int n){      // Retorna o ciclo, ou vazio se não existir
+    vector<ll> dist(n + 1, 0);               // Tudo 0: qualquer nó pode ser início do ciclo
+    vector<int> parent(n + 1, -1);           // parent[v] = nó de onde veio a última melhora de v
+    int last = -1;                           // Último nó relaxado na iteração atual
+
+    for(int rep = 0; rep < n; rep++){        // N iterações (a última serve de detecção)
+        last = -1;                           // Zera: só interessa o da última iteração
+        for(auto [u, v, w] : edges){         // Percorre todas as arestas
+            if(dist[u] + w < dist[v]){       // Relaxamento: achou caminho melhor até v
+                dist[v] = dist[u] + w;       // Atualiza a distância
+                parent[v] = u;               // Guarda de onde veio
+                last = v;                    // Marca v como o último relaxado
+            }
+        }
+        if(last == -1){                      // Nada mudou nesta iteração
+            return {};                       // Sem ciclo negativo
+        }
+    }
+
+    for(int i = 0; i < n; i++){              // Volta N vezes pelos pais
+        last = parent[last];                 // Após N passos, 'last' está dentro do ciclo
+    }
+
+    vector<int> cycle;                       // Vai guardar o ciclo
+    int cur = last;                          // Começa em um nó garantidamente do ciclo
+    do {
+        cycle.push_back(cur);                // Adiciona o nó
+        cur = parent[cur];                   // Anda para o pai
+    } while(cur != last);                    // Para ao fechar o ciclo
+    cycle.push_back(last);                   // Repete o primeiro no fim (ex.: 2 5 3 2)
+
+    reverse(begin(cycle), end(cycle));       // Pais andam para trás, então inverte para ficar na ordem do caminho
+    return cycle;
+}

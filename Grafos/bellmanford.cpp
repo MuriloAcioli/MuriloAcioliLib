@@ -158,6 +158,9 @@ int main(){
     ll v_ciclo = 0;
     for(auto [u, v, w] : edges){
         if(dist[v] < dist[u] + w){
+            if(dist[u]==-inf){
+                continue;
+            }
             ciclo = true;
             if(!vis[v]){
                 dfs(v);

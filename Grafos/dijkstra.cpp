@@ -57,3 +57,84 @@ void dijkstra(int start){
         }
     }
 }
+
+
+//----------------------------------------------------------
+//----- CONTAR OS K MENORES CAMINHOS DE START ATÉ FINISH----
+//----------------------------------------------------------
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m,k;
+const ll maxn = 1e5 +5;
+
+// cont[v] = quantas vezes v ja foi extraido da fila
+// (a i-esima extracao de v e o i-esimo menor caminho ate v)
+ll cont[maxn];
+vector<pll> adj[maxn];
+
+// custos dos k menores caminhos ate n, ja em ordem crescente
+vector<ll> resp;
+
+// K MENORES CAMINHOS (podem repetir vertices)
+// Dijkstra normal, com duas mudancas:
+//   1) no lugar de dist[v], cada vertice pode ser extraido ate k vezes
+//   2) sem filtro de "so empurra se melhorou": todo caminho candidato entra na fila
+void dijkstra(ll start){
+    cont[start] = 0;
+    priority_queue<pll> pq; // max-heap, entao guardamos o custo negativado
+    pq.push({0,start});
+
+    while(!pq.empty()){
+        auto[total, cur] = pq.top();
+        pq.pop();
+        total= -total;
+
+        // cur ja tem seus k menores caminhos: qualquer outro e pior, descarta
+        if(cont[cur] == k){
+            continue;
+        }
+        // essa extracao e o cont[cur]-esimo menor caminho ate cur
+        cont[cur]++;
+
+        // chegou no destino: guarda o custo (sai ja ordenado pela fila)
+        if(cur==n){
+            resp.push_back(total);
+            // opcional: if(resp.size()==k) break;
+        }
+
+        // empurra todos os vizinhos, sem comparar com nenhuma dist
+        // (cada vertice so expande k vezes, entao a fila fica limitada a k*m)
+        for(auto[viz,custo] : adj[cur]){
+            pq.push({-(total+custo), viz});
+        }
+
+    }
+
+}
+
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m>>k;
+
+    for(int i=0;i<m;i++){
+        ll u,v,w;
+        cin>>u>>v>>w;
+        adj[u].push_back({v,w});
+    }
+
+    dijkstra(1);
+
+    for(auto i : resp){
+        cout<<i<<" ";
+    }
+
+    return 0;
+}

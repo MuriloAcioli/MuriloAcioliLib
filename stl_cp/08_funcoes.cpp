@@ -223,3 +223,18 @@ int main(){
     // usar '\n' em vez de endl (endl dá flush e é lento)
     return 0;
 }
+
+
+// ordenar struct
+
+struct Aresta {
+    int u, v;
+    ll c;
+
+    bool operator<(const Aresta& other) const {
+        if(c < other.c){
+            return true;
+        }
+        return false;
+    }
+};

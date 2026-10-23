@@ -81,3 +81,101 @@ vector<int> find_negative_cycle(int n){      // Retorna o ciclo, ou vazio se nã
     reverse(begin(cycle), end(cycle));       // Pais andam para trás, então inverte para ficar na ordem do caminho
     return cycle;
 }
+
+
+
+// ----------------------------------
+// codigo pra acahr o maior caminho
+// ----------------------------------
+// e tambem achar um ciclo e ver se passa pelo ciclo no caminho de 1 até n usando dfs.
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+struct edge{
+    ll u,v,w;
+};
+
+const ll maxn = 3e3;
+vector<ll> adj[maxn];
+const ll inf = 1e15;
+bool vis[maxn];
+
+void dfs(ll u){
+    vis[u] = true;
+    for(ll v : adj[u]){
+        if(!vis[v]){
+            dfs(v);
+        }
+    }
+}
+
+ll n,m;
+
+bool dfs2(ll u, ll p = -1){
+    if(u==n){
+        return true;
+    }
+    for(ll v : adj[u]){
+        if(p!=v){
+            return dfs2(v, u);
+        }
+    }
+    return false;
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    vector<edge> edges;
+
+    while(m--){
+        ll u,v,w;
+        cin>>u>>v>>w;
+        adj[u].push_back(v);
+        edges.push_back({u,v,w});
+    }
+
+    vector<ll> dist(n+1, -inf);
+    dist[1] = 0;
+
+
+    for(int rep = 0; rep < n - 1; rep++){
+        for(auto [u, v, w] : edges){
+            if(dist[u]==-inf){
+                continue;
+            }
+            dist[v] = max(dist[v], dist[u] + w);
+        }
+    }
+
+    bool ciclo = false;
+    ll v_ciclo = 0;
+    for(auto [u, v, w] : edges){
+        if(dist[v] < dist[u] + w){
+            ciclo = true;
+            if(!vis[v]){
+                dfs(v);
+            }
+        }
+    }
+
+    if(!ciclo){
+        cout<<dist[n];
+    }
+    else{ 
+        if(vis[n]){
+            cout<<-1;
+        }
+        else{
+            cout<<dist[n];
+        }
+    }
+
+    return 0;
+}

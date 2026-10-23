@@ -40,4 +40,89 @@ void dijkstra_estados() {
             }
         }
     }
+
+
+
+    // meu codigo de flight discount pra limite de 1 cupom:
+
+    #include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m;
+const ll maxn = 1e5 + 5;
+
+const ll inf = 1e15;
+
+vector<pll> adj[maxn];
+ll dist[maxn][10];
+
+struct estado{
+    ll total,cur,cupons;
+
+    bool operator < (const estado& outro) const{
+        if(total < outro.total){
+            return true;
+        }
+        return false;
+    }
+
+};
+
+void dijkstra(ll start){
+    dist[start][0] = 0;
+    priority_queue<estado> pq;
+    pq.push({0, start, 0});
+
+    while(!pq.empty()){
+        auto [total, cur, cupons] = pq.top();
+        pq.pop();
+        total = -total;
+
+        if(total > dist[cur][cupons]){
+            continue;
+        }
+
+        for(auto [viz, custo] : adj[cur]){
+            if(dist[viz][cupons] > total+custo){
+                dist[viz][cupons] = total+custo;
+                pq.push({-dist[viz][cupons], viz, cupons});
+            }
+
+            if(cupons<1 && dist[viz][cupons+1] > total+ custo/2){
+                dist[viz][cupons+1] = total + custo/2;
+                pq.push({-dist[viz][cupons+1], viz, cupons+1});
+            }
+        }
+
+    }
+
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    for(int i=0;i<m;i++){
+        ll u,v,w;
+        cin>>u>>v>>w;
+        adj[u].push_back({v,w});
+    }
+
+    for(int i=1;i<=n;i++){
+        for(int j=0;j<=1;j++){
+            dist[i][j] = inf;
+        }
+    }
+
+    dijkstra(1);
+
+    cout<<min(dist[n][0], dist[n][1]);
+
+    return 0;
+}
 }

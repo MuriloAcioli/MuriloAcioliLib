@@ -40,6 +40,86 @@ while(!fila.empty()){
     }
 }
 // nos com ind>0 que sobraram estao em ciclos
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n;
+const ll maxn = 2e5 + 5;
+
+ll t[maxn];
+ll ind[maxn];
+ll resp[maxn];
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n;
+
+    for(ll i=1;i<=n;i++){
+        cin>>t[i];
+        ind[t[i]]++;
+    }
+
+    // descasca as caudas: quem sobrar com ind>0 esta em ciclo
+    queue<ll> fila;
+    vector<ll> ordem;
+
+    for(ll i=1;i<=n;i++){
+        if(ind[i]==0){
+            fila.push(i);
+        }
+    }
+
+    while(!fila.empty()){
+        ll v = fila.front();
+        fila.pop();
+        ordem.push_back(v);
+        ind[t[v]]--;
+        if(ind[t[v]]==0){
+            fila.push(t[v]);
+        }
+    }
+
+    // nos de ciclo: resp = tamanho do ciclo
+    for(ll i=1;i<=n;i++){
+        if(ind[i]>0 && resp[i]==0){
+            ll c = 0;
+            ll v = i;
+            do{
+                c++;
+                v = t[v];
+            }while(v!=i);
+
+            do{
+                resp[v] = c;
+                v = t[v];
+            }while(v!=i);
+        }
+    }
+
+    // caudas de tras pra frente: resp = resp do proximo + 1
+    for(ll i=(ll)ordem.size()-1;i>=0;i--){
+        ll v = ordem[i];
+        resp[v] = resp[t[v]] + 1;
+    }
+
+    for(ll i=1;i<=n;i++){
+        cout<<resp[i]<<" ";
+    }
+
+    return 0;
+}
+
+
+
+
 2. Planets Queries I (CSES 1750)
 
 Pede: em que planeta você está depois de exatamente k teleportes saindo de x. Há até 2·10⁵ consultas e k ≤ 10⁹.
@@ -73,6 +153,60 @@ for(ll j=0;j<LOG;j++){
         x = up[j][x];
     }
 }
+
+
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,q;
+const ll maxn = 2e5 + 5;
+const ll LOG = 30;
+
+// up[j][v] = planeta depois de 2^j teleportes saindo de v
+ll up[LOG][maxn];
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>q;
+
+    for(ll i=1;i<=n;i++){
+        cin>>up[0][i];
+    }
+
+    for(ll j=1;j<LOG;j++){
+        for(ll v=1;v<=n;v++){
+            up[j][v] = up[j-1][up[j-1][v]];
+        }
+    }
+
+    while(q--){
+        ll x,k;
+        cin>>x>>k;
+
+        for(ll j=0;j<LOG;j++){
+            if((k>>j)&1){
+                x = up[j][x];
+            }
+        }
+
+        cout<<x<<"\n";
+    }
+
+    return 0;
+}
+
+
+
+
+
 3. Planets Queries II (CSES 1160)
 
 Pede: para cada consulta (a, b), o mínimo de teleportes de a até b, ou -1.
@@ -99,6 +233,126 @@ Cuidados:
 a == b dá 0, e os dois casos já tratam isso (no caso 1, prof[a]=0 e distância 0 no ciclo).
 O módulo (pos[b] - pos[raiz[a]] + tam) % tam precisa do + tam para não ficar negativo.
 Complexidade O((n + q) log n).
+
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,q;
+const ll maxn = 2e5 + 5;
+const ll LOG = 18;
+
+ll up[LOG][maxn];
+ll ind[maxn];
+// cid = id do ciclo (0 se for cauda), pos = posicao no ciclo, tam = tamanho do ciclo
+ll cid[maxn];
+ll pos[maxn];
+ll tam[maxn];
+// prof = distancia ate o ciclo, raiz = no do ciclo onde a cauda entra
+ll prof[maxn];
+ll raiz[maxn];
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>q;
+
+    for(ll i=1;i<=n;i++){
+        cin>>up[0][i];
+        ind[up[0][i]]++;
+    }
+
+    queue<ll> fila;
+    vector<ll> ordem;
+
+    for(ll i=1;i<=n;i++){
+        if(ind[i]==0){
+            fila.push(i);
+        }
+    }
+
+    while(!fila.empty()){
+        ll v = fila.front();
+        fila.pop();
+        ordem.push_back(v);
+        ind[up[0][v]]--;
+        if(ind[up[0][v]]==0){
+            fila.push(up[0][v]);
+        }
+    }
+
+    ll ncic = 0;
+
+    for(ll i=1;i<=n;i++){
+        if(ind[i]>0 && cid[i]==0){
+            ncic++;
+            ll p = 0;
+            ll v = i;
+            do{
+                cid[v] = ncic;
+                pos[v] = p;
+                raiz[v] = v;
+                p++;
+                v = up[0][v];
+            }while(v!=i);
+            tam[ncic] = p;
+        }
+    }
+
+    for(ll i=(ll)ordem.size()-1;i>=0;i--){
+        ll v = ordem[i];
+        prof[v] = prof[up[0][v]] + 1;
+        raiz[v] = raiz[up[0][v]];
+    }
+
+    for(ll j=1;j<LOG;j++){
+        for(ll v=1;v<=n;v++){
+            up[j][v] = up[j-1][up[j-1][v]];
+        }
+    }
+
+    while(q--){
+        ll a,b;
+        cin>>a>>b;
+
+        ll resp = -1;
+
+        if(cid[b]!=0){
+            // b esta no ciclo: desce a cauda de a e anda no ciclo
+            if(cid[raiz[a]]==cid[b]){
+                ll c = cid[b];
+                resp = prof[a] + (pos[b] - pos[raiz[a]] + tam[c]) % tam[c];
+            }
+        }
+        else{
+            // b e cauda: so alcanca se for ancestral de a
+            if(prof[a]>=prof[b]){
+                ll d = prof[a] - prof[b];
+                ll x = a;
+                for(ll j=0;j<LOG;j++){
+                    if((d>>j)&1){
+                        x = up[j][x];
+                    }
+                }
+                if(x==b){
+                    resp = d;
+                }
+            }
+        }
+
+        cout<<resp<<"\n";
+    }
+
+    return 0;
+}
+
+
 
 
 4. Planets and Kingdoms (CSES 1683)
@@ -154,6 +408,82 @@ for(ll i=n-1;i>=0;i--){
         dfs2(ordem[i], k);
     }
 }
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m;
+const ll maxn = 1e5 + 5;
+
+vector<ll> adj[maxn];
+vector<ll> radj[maxn];
+vector<ll> ordem;
+bool vis[maxn];
+ll reino[maxn];
+
+// 1a passada: empilha em ordem de termino
+void dfs1(ll u){
+    vis[u] = true;
+    for(ll v : adj[u]){
+        if(!vis[v]){
+            dfs1(v);
+        }
+    }
+    ordem.push_back(u);
+}
+
+// 2a passada: no grafo invertido, tudo que for alcancado e do mesmo reino
+void dfs2(ll u, ll k){
+    reino[u] = k;
+    for(ll v : radj[u]){
+        if(reino[v]==0){
+            dfs2(v,k);
+        }
+    }
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    for(ll i=0;i<m;i++){
+        ll a,b;
+        cin>>a>>b;
+        adj[a].push_back(b);
+        radj[b].push_back(a);
+    }
+
+    for(ll i=1;i<=n;i++){
+        if(!vis[i]){
+            dfs1(i);
+        }
+    }
+
+    ll k = 0;
+
+    for(ll i=(ll)ordem.size()-1;i>=0;i--){
+        if(reino[ordem[i]]==0){
+            k++;
+            dfs2(ordem[i],k);
+        }
+    }
+
+    cout<<k<<"\n";
+    for(ll i=1;i<=n;i++){
+        cout<<reino[i]<<" ";
+    }
+
+    return 0;
+}
+
+
 
 
 

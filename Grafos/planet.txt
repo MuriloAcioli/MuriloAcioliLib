@@ -605,5 +605,215 @@ int main(){
         cout<<dist[n]<<"\n";
     }
 
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+intergalaxy trips
+
+
+
+
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n;
+const ll maxn = 1005;
+
+double p[maxn][maxn];
+// soma[i] = contribuicao dos vertices ja finalizados na esperanca de i
+double soma[maxn];
+// prod[i] = probabilidade de nenhuma opcao das ja finalizadas estar aberta
+double prod[maxn];
+double E[maxn];
+bool vis[maxn];
+
+// finaliza o vertice v: atualiza soma e prod de todos os outros
+void atualiza(ll v){
+    for(ll i=1;i<=n;i++){
+        if(!vis[i]){
+            soma[i] += E[v] * p[i][v] * prod[i];
+            prod[i] *= (1.0 - p[i][v]);
+        }
+    }
+}
+
+// DIJKSTRA SOBRE ESPERANCAS (O(n^2))
+// E[i] = 1 + soma[i] + prod[i]*E[i]  ->  E[i] = (1 + soma[i]) / (1 - prod[i])
+// sempre finaliza o nao finalizado com menor E (guloso, como no Dijkstra)
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n;
+
+    for(ll i=1;i<=n;i++){
+        for(ll j=1;j<=n;j++){
+            ll x;
+            cin>>x;
+            p[i][j] = x / 100.0;
+        }
+    }
+
+    if(n==1){
+        cout<<fixed<<setprecision(10)<<0.0<<"\n";
+        return 0;
+    }
+
+    for(ll i=1;i<=n;i++){
+        prod[i] = 1.0;
+        soma[i] = 0.0;
+    }
+
+    E[n] = 0;
+    vis[n] = true;
+    atualiza(n);
+
+    while(true){
+        ll cur = -1;
+        double melhor = 0;
+
+        for(ll i=1;i<=n;i++){
+            if(!vis[i] && prod[i] < 1.0 - 1e-12){
+                double e = (1.0 + soma[i]) / (1.0 - prod[i]);
+                if(cur==-1 || e < melhor){
+                    cur = i;
+                    melhor = e;
+                }
+            }
+        }
+
+        if(cur==-1){
+            break;
+        }
+
+        E[cur] = melhor;
+        vis[cur] = true;
+
+        if(cur==1){
+            break;
+        }
+
+        atualiza(cur);
+    }
+
+    cout<<fixed<<setprecision(10)<<E[1]<<"\n";
+
+    return 0;
+}
+
+
+
+
+
+
+the doctor meets vader
+
+
+
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m,s,b;
+const ll maxn = 105;
+const ll inf = 1e9;
+
+ll dist[maxn][maxn];
+
+// base[y] = bases do planeta y como (defesa, ouro), ordenadas por defesa
+vector<pll> base[maxn];
+// pref[y][i] = ouro das i primeiras bases de y
+vector<ll> pref[maxn];
+
+void floyd_warshall(){
+    for(ll k=1;k<=n;k++){
+        for(ll u=1;u<=n;u++){
+            for(ll v=1;v<=n;v++){
+                dist[u][v] = min(dist[u][v], dist[u][k] + dist[k][v]);
+            }
+        }
+    }
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    for(ll i=1;i<=n;i++){
+        for(ll j=1;j<=n;j++){
+            dist[i][j] = inf;
+        }
+        dist[i][i] = 0;
+    }
+
+    for(ll i=0;i<m;i++){
+        ll u,v;
+        cin>>u>>v;
+        dist[u][v] = min(dist[u][v], 1LL);
+        dist[v][u] = min(dist[v][u], 1LL);
+    }
+
+    floyd_warshall();
+
+    cin>>s>>b;
+
+    vector<array<ll,3>> naves;
+
+    for(ll i=0;i<s;i++){
+        ll x,a,f;
+        cin>>x>>a>>f;
+        naves.push_back({x,a,f});
+    }
+
+    for(ll i=0;i<b;i++){
+        ll x,d,g;
+        cin>>x>>d>>g;
+        base[x].push_back({d,g});
+    }
+
+    // ordena por defesa e monta soma de prefixos de ouro em cada planeta
+    for(ll y=1;y<=n;y++){
+        sort(base[y].begin(), base[y].end());
+        pref[y].push_back(0);
+        for(auto [d,g] : base[y]){
+            pref[y].push_back(pref[y].back() + g);
+        }
+    }
+
+    for(auto [x,a,f] : naves){
+        ll total = 0;
+
+        for(ll y=1;y<=n;y++){
+            if(dist[x][y] <= f){
+                // quantas bases de y tem defesa <= a
+                ll qtd = upper_bound(base[y].begin(), base[y].end(), make_pair(a, (ll)LLONG_MAX)) - base[y].begin();
+                total += pref[y][qtd];
+            }
+        }
+
+        cout<<total<<" ";
+    }
+
     return 0;
 }

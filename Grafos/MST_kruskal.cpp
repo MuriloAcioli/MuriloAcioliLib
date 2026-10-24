@@ -101,3 +101,27 @@ int main(){
 
     return 0;
 }
+
+
+//caso o grafo seja desconexo, retornar -1 :
+
+ll kruskal(vector<Aresta>& arestas){
+    sort(arestas.begin(), arestas.end());
+
+    ll resp = 0;
+    ll usadas = 0;
+
+    for(auto [u,v,c] : arestas){
+        if(unite(u,v)==true){
+            resp += c;
+            usadas++;
+        }
+    }
+
+    // MST precisa de exatamente n-1 arestas; senao o grafo e desconexo
+    if(usadas < n-1){
+        return -1;
+    }
+
+    return resp;
+}

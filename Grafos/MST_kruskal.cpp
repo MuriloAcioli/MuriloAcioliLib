@@ -125,3 +125,113 @@ ll kruskal(vector<Aresta>& arestas){
 
     return resp;
 }
+
+
+
+
+
+// exemplo codigo
+
+
+
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m;
+
+const ll maxn = 1e5 + 5;
+
+ll pai[maxn];
+ll tamanho[maxn];
+
+void init(ll n){
+    for(ll i=1;i<=n;i++){
+        pai[i] = i;
+        tamanho[i] = 1;
+    }
+}
+
+ll find(ll x){
+    if(pai[x]==x){
+        return x;
+    }
+    return pai[x] = find(pai[x]);
+}
+
+bool unite(ll a, ll b){
+    a = find(a);
+    b = find(b);
+    if(a!=b){
+        if(tamanho[a] < tamanho[b]){
+            swap(a,b);
+        }
+        pai[b] = a;
+        tamanho[a] += tamanho[b];
+        return true;
+    }
+    return false;
+}
+
+struct edge{
+    ll u,v,c;
+
+    bool operator<(const edge& o) const{
+        if(c<o.c){
+            return true;
+        }
+        return false;
+    }
+};
+
+ll kruskal(vector<edge>& arestas){
+    sort(arestas.begin(), arestas.end());
+
+    ll resp = 0;
+    ll usadas = 0;
+
+    for(auto [u,v,c] : arestas){
+        if(unite(u,v)==true){
+            resp += c;
+            usadas++;
+        }
+    }
+
+    if(usadas < n-1){
+        return -1;
+    }
+
+    return resp;
+}
+
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    init(n);
+
+    vector<edge> arestas;
+
+    for(int i=0;i<m;i++){
+        ll u,v,w;
+        cin>>u>>v>>w;
+        arestas.push_back({u,v,w});
+    }
+
+    ll resp = kruskal(arestas);
+
+    if(resp==-1){
+        cout<<"IMPOSSIBLE";
+    }
+    else{
+        cout<<resp;
+    }
+
+    return 0;
+}

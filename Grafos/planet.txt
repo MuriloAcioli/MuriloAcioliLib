@@ -1,0 +1,279 @@
+1. Planets Cycles (CSES 1751)
+
+Pede: para cada planeta, quantos planetas distintos você visita antes de repetir algum.
+
+Ideia: a resposta de v é tamanho da cauda + tamanho do ciclo.
+
+Se v está no ciclo, a resposta é o tamanho do ciclo.
+Se v não está, a resposta é resp[t[v]] + 1.
+
+Passos (iterativo, sem recursão):
+
+Calcule o grau de entrada ind[v] (quantos planetas apontam para v).
+Coloque numa fila todos os v com ind[v] == 0 (são pontas de cauda). Ao tirar v, empilhe v na lista ordem, faça ind[t[v]]-- e, se chegar a 0, entre na fila. É o “descascar” do Kahn.
+Quem não foi removido está no ciclo. Para cada nó de ciclo ainda não marcado, ande pelo ciclo contando o tamanho c, depois ande de novo atribuindo resp = c a todos.
+Percorra ordem de trás para frente: resp[v] = resp[t[v]] + 1. A ordem inversa garante que t[v] já está resolvido, porque v foi removido antes de t[v].
+
+Cuidados:
+
+Auto-laço (t[i] == i) é um ciclo de tamanho 1, e o código acima já trata.
+Use ll ou int, tanto faz (as respostas ≤ n).
+Complexidade O(n).
+cpp
+for(ll i=1;i<=n;i++){
+    ind[t[i]]++;
+}
+queue<ll> fila;
+vector<ll> ordem;
+for(ll i=1;i<=n;i++){
+    if(ind[i]==0){
+        fila.push(i);
+    }
+}
+while(!fila.empty()){
+    ll v = fila.front();
+    fila.pop();
+    ordem.push_back(v);
+    ind[t[v]]--;
+    if(ind[t[v]]==0){
+        fila.push(t[v]);
+    }
+}
+// nos com ind>0 que sobraram estao em ciclos
+2. Planets Queries I (CSES 1750)
+
+Pede: em que planeta você está depois de exatamente k teleportes saindo de x. Há até 2·10⁵ consultas e k ≤ 10⁹.
+
+Ideia: binary lifting. up[j][v] = planeta depois de 2^j teleportes a partir de v.
+
+Passos:
+
+up[0][v] = t[v].
+Para j de 1 a 29: up[j][v] = up[j-1][ up[j-1][v] ]. São 30 níveis porque 2^30 > 10⁹.
+Em cada consulta (x, k): para cada bit j ligado em k, faça x = up[j][x]. No final, x é a resposta.
+
+Cuidados:
+
+A ordem dos bits não importa, porque todos os saltos usam a mesma função t.
+Memória: 30 × 2·10⁵ int é ~24 MB, ok. Se usar ll, dobra, então prefira int para o vetor up.
+Complexidade O((n + q) · 30).
+cpp
+const ll LOG = 30;
+ll up[LOG][maxn];
+
+for(ll j=1;j<LOG;j++){
+    for(ll v=1;v<=n;v++){
+        up[j][v] = up[j-1][ up[j-1][v] ];
+    }
+}
+
+// consulta
+for(ll j=0;j<LOG;j++){
+    if((k>>j)&1){
+        x = up[j][x];
+    }
+}
+3. Planets Queries II (CSES 1160)
+
+Pede: para cada consulta (a, b), o mínimo de teleportes de a até b, ou -1.
+
+Pré-processamento (o mesmo descascar da questão 1, mais informações):
+
+ehciclo[v]: se v está no ciclo (os que sobram no Kahn).
+Para cada ciclo, ao andar por ele: cid[v] (id do ciclo), pos[v] (posição 0, 1, 2, ... dentro do ciclo) e tam[cid] (tamanho).
+Para os nós de cauda, percorra ordem de trás para frente: prof[v] = prof[t[v]] + 1 e raiz[v] = raiz[t[v]], em que raiz é o nó do ciclo onde a cauda entra. Para nós do ciclo, prof = 0 e raiz[v] = v.
+Binary lifting (up[j][v], como na questão 2) para subir pela cauda.
+
+Casos da consulta (a, b):
+
+b está no ciclo:
+Se cid[raiz[a]] != cid[b], é -1 (a cai em outro ciclo).
+Senão: resp = prof[a] + (pos[b] - pos[raiz[a]] + tam) % tam. Primeiro desce da cauda até o ciclo, depois anda no ciclo no sentido dos teleportes.
+b não está no ciclo:
+b só é alcançável se for um “ancestral” de a na cauda. Primeiro exija prof[a] >= prof[b]; se não, -1.
+Suba d = prof[a] - prof[b] passos com binary lifting a partir de a. Se cair em b, a resposta é d. Senão, -1.
+Se a está no ciclo e b não, prof[a] = 0 < prof[b], então cai em -1 sozinho.
+
+Cuidados:
+
+a == b dá 0, e os dois casos já tratam isso (no caso 1, prof[a]=0 e distância 0 no ciclo).
+O módulo (pos[b] - pos[raiz[a]] + tam) % tam precisa do + tam para não ficar negativo.
+Complexidade O((n + q) log n).
+
+
+4. Planets and Kingdoms (CSES 1683)
+
+Pede: grafo direcionado (n ≤ 10⁵, m ≤ 2·10⁵). Dois planetas ficam no mesmo reino se dá para ir de um ao outro e voltar. Imprima a quantidade de reinos e o reino de cada planeta (rótulos de 1 a k, qualquer atribuição válida).
+
+Ideia: componentes fortemente conexas, com Kosaraju.
+
+Passos:
+
+Monte dois grafos: adj (original) e radj (todas as arestas invertidas).
+Primeira passada: DFS no adj a partir de cada nó não visitado. Quando um nó termina (depois de visitar todos os vizinhos), coloque-o em ordem.
+Segunda passada: percorra ordem de trás para frente. Para cada nó ainda sem reino, incremente o contador k e rode uma DFS no radj atribuindo reino[v] = k a tudo que for alcançado e ainda não tiver reino.
+Imprima k e depois reino[1..n].
+
+Por que funciona: o último nó a terminar na primeira passada fica numa componente “de origem” do grafo condensado. Na segunda passada, no grafo invertido, a DFS dele fica presa dentro da própria componente e não vaza para outras.
+
+Cuidados:
+
+A DFS recursiva com n = 10⁵ costuma passar no CSES, mas se der estouro de pilha, faça iterativa.
+Marque vis na primeira passada e use reino[v] == 0 como “não visitado” na segunda.
+Complexidade O(n + m).
+cpp
+void dfs1(ll u){
+    vis[u] = true;
+    for(ll v : adj[u]){
+        if(!vis[v]){
+            dfs1(v);
+        }
+    }
+    ordem.push_back(u);
+}
+
+void dfs2(ll u, ll k){
+    reino[u] = k;
+    for(ll v : radj[u]){
+        if(reino[v]==0){
+            dfs2(v, k);
+        }
+    }
+}
+
+// main
+for(ll i=1;i<=n;i++){
+    if(!vis[i]){
+        dfs1(i);
+    }
+}
+ll k = 0;
+for(ll i=n-1;i>=0;i--){
+    if(reino[ordem[i]]==0){
+        k++;
+        dfs2(ordem[i], k);
+    }
+}
+
+
+
+5. planets
+
+Planets (Codeforces 229B)
+
+Pede: são n planetas e m portais bidirecionais, cada um com um tempo de travessia. Jack sai do planeta 1 no tempo 0 e quer chegar ao n. Em cada planeta chegam outros viajantes em momentos específicos. Se um viajante chega no mesmo instante em que Jack quer partir, Jack precisa esperar 1 segundo, e se também chegar alguém no instante seguinte, espera mais um, e assim por diante. Imprima o menor tempo para Jack chegar ao planeta n, ou -1 se for impossível. Os limites são n, m ≤ 10⁵, e a soma das listas de chegadas também é ≤ 10⁵.
+
+Ideia: é Dijkstra com uma única modificação: o custo de sair de um planeta depende do instante em que você está nele.
+
+Passos:
+
+Para cada planeta i, guarde a lista ordenada trav[i] com os instantes de chegada dos outros viajantes.
+No Dijkstra, total é o instante em que você chega ao planeta cur. Antes de relaxar os vizinhos, calcule o instante de saída saida:
+comece com saida = total;
+enquanto saida estiver em trav[cur], faça saida++.
+Relaxe cada vizinho com saida + custo.
+A resposta é dist[n], ou -1 se continuar infinito.
+
+Por que continua sendo Dijkstra: esperar nunca ajuda a chegar mais cedo, e chegar mais cedo a um planeta nunca deixa a saída mais tarde. Então a função “instante de chegada → instante de saída” é monotônica, e a escolha gulosa continua válida.
+
+Por que não estoura o tempo: cada planeta só é expandido uma vez (as entradas velhas da fila são descartadas pelo if(dist[cur] < total)). O while da espera percorre no máximo a lista daquele planeta, então o custo total das esperas é limitado pela soma das listas, ≤ 10⁵.
+
+Cuidados:
+
+No planeta n não há espera. Se um viajante chega lá no mesmo instante, isso não atrapalha, porque Jack não precisa partir. Por isso o break quando cur == n, antes de calcular saida.
+No planeta 1 a espera vale. Se há viajante chegando no tempo 0, Jack só sai no tempo 1. O código já trata, porque total começa em 0.
+n = 1: a resposta é 0. O break acima já cobre.
+Use ll. O tempo pode passar de 2·10⁹ com travessias de até 10⁹.
+O binary_search precisa da lista ordenada, então ordene após a leitura.
+
+Esqueleto no seu estilo (escrito sem rodar, teste nos exemplos):
+
+cpp
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef pair<ll,ll> pll;
+
+ll n,m;
+const ll maxn = 1e5 + 5;
+const ll inf = 1e18;
+
+ll dist[maxn];
+vector<pll> adj[maxn];
+// trav[i] = instantes em que outros viajantes chegam ao planeta i
+vector<ll> trav[maxn];
+
+void dijkstra(ll start){
+    dist[start] = 0;
+    priority_queue<pll> pq;
+    pq.push({0,start});
+
+    while(!pq.empty()){
+        auto[total,cur] = pq.top();
+        pq.pop();
+        total = -total;
+
+        if(dist[cur] < total){
+            continue;
+        }
+
+        // no destino nao precisa esperar ninguem
+        if(cur==n){
+            break;
+        }
+
+        // espera enquanto chegar viajante no instante em que eu queria sair
+        ll saida = total;
+        while(binary_search(trav[cur].begin(), trav[cur].end(), saida)){
+            saida++;
+        }
+
+        for(auto[viz,custo] : adj[cur]){
+            if(dist[viz] > saida+custo){
+                dist[viz] = saida+custo;
+                pq.push({-dist[viz], viz});
+            }
+        }
+    }
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin>>n>>m;
+
+    for(ll i=1;i<=n;i++){
+        dist[i] = inf;
+    }
+
+    for(ll i=0;i<m;i++){
+        ll a,b,c;
+        cin>>a>>b>>c;
+        adj[a].push_back({b,c});
+        adj[b].push_back({a,c});
+    }
+
+    for(ll i=1;i<=n;i++){
+        ll k;
+        cin>>k;
+        for(ll j=0;j<k;j++){
+            ll t;
+            cin>>t;
+            trav[i].push_back(t);
+        }
+        sort(trav[i].begin(), trav[i].end());
+    }
+
+    dijkstra(1);
+
+    if(dist[n]==inf){
+        cout<<-1<<"\n";
+    }
+    else{
+        cout<<dist[n]<<"\n";
+    }
+
+    return 0;
+}

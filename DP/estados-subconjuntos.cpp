@@ -23,9 +23,46 @@
  *  - Qual o emparelhamento ótimo entre posições e tarefas?
  */
 
+/* ------------------------------------------------------------------ */
+/* RECEITA PARA RESOLVER SOZINHO UMA DP EM SUBCONJUNTOS               */
+/*                                                                    */
+/* 1. RECONHECER: N pequeno (<= 20 ou 22) e o problema fala de        */
+/*    "quais itens já foram usados / visitados / cobertos".           */
+/* 2. ESTADO: mask = conjunto de itens já tratados (bit i = item i).  */
+/* 3. VALOR: o que eu quero otimizar para esse conjunto?              */
+/*    -> pergunte: UM número basta? Se duas formas de chegar no mesmo */
+/*       mask deixam o futuro diferente, guarde mais informação       */
+/*       (ex: par (grupos, soma do último grupo) no bin packing).     */
+/* 4. BASE: dp[0] = estado do conjunto vazio; o resto = INF.          */
+/* 5. TRANSIÇÃO: de mask, acrescento algo e vou para um mask MAIOR.   */
+/*      - acrescento um item i:   mask | (1 << i)                     */
+/*      - acrescento um conjunto: mask | outro_mask                   */
+/* 6. ORDEM: como o novo estado é sempre maior, percorro os estados   */
+/*    em ordem crescente e, quando chego em mask, ele já está pronto. */
+/*      PADRÃO 1 (vitaminas): laço de fora nos ITENS, dentro nos      */
+/*               estados. Cada item é lido uma vez da entrada.        */
+/*      PADRÃO 2 (bin packing, TSP): laço de fora nos ESTADOS, dentro */
+/*               nos itens (pulando os que já estão no mask).         */
+/* 7. RESPOSTA: dp[(1 << n) - 1] (todos os bits ligados).             */
+/* 8. CONFERIR: complexidade O(2^n * n) cabe? INF + custo estoura?    */
+/*    Resposta impossível (INF) tratada?                              */
+/*                                                                    */
+/* ARMADILHAS QUE JÁ APARECERAM                                       */
+/*  - memset com INF não funciona (byte a byte; só serve p/ 0 e -1).  */
+/*    Use vector<ll> dp(tam, INF) ou fill.                            */
+/*  - Não confundir o ÍNDICE do item (i, de 0 a n-1) com o NÚMERO da  */
+/*    máscara (mask, de 0 a 2^n - 1). Laço de itens vai até n.        */
+/*  - Antes de usar o item i, checar que o bit dele está desligado.   */
+/*  - O estado final é (1 << n) - 1, e NÃO 1 << n (fora do vetor).    */
+/*  - Para achar i a partir de 2^i: __builtin_ctz (ou ctzll).         */
+/*    Não é preciso quando você já tem o i do laço.                   */
+/*  - Se n >= 32, usar 1ll << i.                                      */
+/* ------------------------------------------------------------------ */
+
 #include <bits/stdc++.h>
 using namespace std;
 typedef long long ll;
+typedef pair<ll, ll> pll;
 
 // "Impossível de alcançar". 1e18 cabe em long long e INF + cost não estoura.
 const ll INF = 1e18;
@@ -63,10 +100,17 @@ int flip_bit(int mask, int i) {
  * Cada shift left multiplica o número por 2; cada shift right divide por 2.
  *   1 << 3 = 8   (2^3)
  *   (1 << 3) - 1 = 7 = 111  -> todos os 3 bits ligados (conjunto completo)
+ *
+ * mask | (1 << i) = "o conjunto mask com o item i adicionado"
+ *   (só faz sentido se o bit i estava desligado)
+ *
+ * Inverso de 1 << i:
+ *   __builtin_ctz(x)   -> i, para x = 2^i (conta zeros à direita; x != 0)
+ *   __lg(x)            -> índice do bit mais alto ligado (x != 0)
  */
 
 /* ------------------------------------------------------------------ */
-/* EXEMPLO: PROBLEMA DAS VITAMINAS                                    */
+/* EXEMPLO 1: PROBLEMA DAS VITAMINAS  (PADRÃO 1: itens fora)          */
 /*                                                                    */
 /* n sucos, cada um com preço e um conjunto de vitaminas (A, B, C).   */
 /* Menor preço total para obter as três? (n <= 1e6)                   */
@@ -179,8 +223,124 @@ ll min_cost_cover(int n_elements, const vector<pair<int, ll>>& items) {
     return dp[full];
 }
 
+/* ------------------------------------------------------------------ */
+/* EXEMPLO 2: MENOR NÚMERO DE GRUPOS COM SOMA <= X                    */
+/*            (bin packing)   (PADRÃO 2: estados fora, itens dentro)  */
+/*                                                                    */
+/* PROBLEMA                                                           */
+/*   Dados n itens com pesos w[0..n-1] e um limite x, dividir os      */
+/*   itens no MENOR número de grupos, de modo que a soma dos pesos    */
+/*   de cada grupo seja <= x. (n <= 20, e todo w[i] <= x)             */
+/*                                                                    */
+/*   Exemplo: n = 3, x = 6, w = {3, 2, 4}                             */
+/*   Resposta: 2 grupos, por exemplo {2,4} e {3}.                     */
+/*                                                                    */
+/* POR QUE UM NÚMERO SÓ NÃO BASTA                                     */
+/*   Se dp[mask] fosse só "menor nº de grupos", duas formas de        */
+/*   arrumar o mesmo mask poderiam ter o mesmo nº de grupos mas       */
+/*   deixar o ÚLTIMO grupo com cargas diferentes. Isso muda o que     */
+/*   cabe depois. Então o valor da dp é um PAR:                       */
+/*                                                                    */
+/*      dp[mask] = (quantidade de grupos, soma do último grupo)       */
+/*                                                                    */
+/*   e queremos o MENOR par. O min de pair compara o first primeiro   */
+/*   e depois o second, que é exatamente o que precisamos:           */
+/*     - menos grupos é sempre melhor                                 */
+/*     - com os mesmos grupos, último grupo mais vazio é melhor       */
+/*                                                                    */
+/* ESTADO    mask = itens já colocados em algum grupo                 */
+/* BASE      dp[0] = {1, 0}  (um grupo aberto e vazio)                */
+/* TRANSIÇÃO de mask, escolho um item i fora dele e o coloco:         */
+/*             cabe no último grupo -> {grupos, ultimo + w[i]}        */
+/*             não cabe             -> {grupos + 1, w[i]} (grupo novo)*/
+/*           e guardo o menor par em mask | (1 << i)                  */
+/* RESPOSTA  dp[(1 << n) - 1].first                                   */
+/* COMPLEXIDADE  2^n estados * n itens = O(2^n * n)                   */
+/*                                                                    */
+/* SIMULAÇÃO (w = {3,2,4}, x = 6), cada estado = (grupos, ultimo):    */
+/*   000 -> (1,0)                                                     */
+/*   001 {3} (1,3)   010 {2} (1,2)   100 {4} (1,4)                    */
+/*   011 {3,2} (1,5)                                                  */
+/*   101 {3,4} -> (2,3)  (chegou (2,4) e (2,3); fica o menor)         */
+/*   110 {2,4} (1,6)                                                  */
+/*   111 -> (2,3)  => resposta 2                                      */
+/*                                                                    */
+/* ENTRADA                                                            */
+/*   n x                                                              */
+/*   w[0] w[1] ... w[n-1]                                             */
+/*   ex: 3 6 / 3 2 4  -> saída 2                                      */
+/* ------------------------------------------------------------------ */
+
+void solve_bin_packing() {
+    ll n;
+    cin >> n;
+
+    ll x; // limite de soma de cada grupo
+    cin >> x;
+
+    // w[i] = peso do item i. Itens indexados de 0 a n-1,
+    // para bater com os bits da máscara (bit i = item i).
+    vector<ll> w(n);
+    for (ll i = 0; i < n; i++) {
+        cin >> w[i];
+    }
+
+    // dp[mask] = {quantidade de grupos, soma do último grupo}
+    // Tem 2^n posições (todos os subconjuntos). Começa tudo "impossível".
+    vector<pll> dp(1 << n, {INF, INF});
+
+    // Conjunto vazio: um grupo aberto, ainda sem nada dentro.
+    dp[0] = {1, 0};
+
+    // PADRÃO 2: laço de fora nos ESTADOS, em ordem crescente.
+    // Quando chego em mask, todos os estados menores que levam até ele
+    // já foram processados, então dp[mask] já está no valor final.
+    for (ll mask = 0; mask < (1 << n); mask++) {
+
+        // laço de dentro nos ITENS (0 até n-1, e NÃO até 2^n).
+        // i é o índice do item, não o número de uma máscara.
+        for (ll i = 0; i < n; i++) {
+
+            // se o item i já está no conjunto, não dá para colocar de novo
+            if (mask & (1 << i)) {
+                continue;
+            }
+
+            // par que vai ser candidato para o estado mask + item i
+            pll novo;
+
+            if (dp[mask].second + w[i] <= x) {
+                // cabe no último grupo: mesma quantidade de grupos,
+                // o último grupo fica mais cheio
+                novo = {dp[mask].first, dp[mask].second + w[i]};
+            } else {
+                // não cabe: fecha o grupo atual e abre um novo só com o item i
+                novo = {dp[mask].first + 1, w[i]};
+            }
+
+            // estado seguinte = mask com o item i adicionado (sempre > mask)
+            ll prox = mask | (1 << i);
+
+            // guarda o menor par: menos grupos primeiro, depois último mais vazio
+            dp[prox] = min(dp[prox], novo);
+        }
+    }
+
+    // (1 << n) - 1 = todos os n bits ligados = todos os itens colocados.
+    // Atenção: dp[1 << n] estaria fora do vetor.
+    cout << dp[(1 << n) - 1].first << endl;
+}
+
+/*
+ * Se algum w[i] puder ser maior que x, é impossível: o código acima
+ * abriria um grupo que já nasce estourado. Nesse caso, checar antes
+ * de rodar a DP e imprimir -1 (ou o que o enunciado pedir).
+ */
+
 int main() {
+    // troque aqui para testar cada exemplo
     solve_vitamins();
+    // solve_bin_packing();
     return 0;
 }
 
@@ -252,3 +412,151 @@ int main(){
 
     return 0;
 }
+
+
+/* ================================================================== */
+/* RECEITA DE BOLO: CÓDIGOS-MOLDE PARA DP EM SUBCONJUNTOS             */
+/*                                                                    */
+/* COMO ESCOLHER O MOLDE                                              */
+/*   MOLDE 1: tenho ITENS, cada um dá um CONJUNTO de coisas (mask),   */
+/*            e quero cobrir/obter um conjunto alvo pelo menor custo. */
+/*            (vitaminas)                                             */
+/*   MOLDE 2: tenho itens e vou COLOCANDO UM POR VEZ, cada um no      */
+/*            máximo uma vez, e o estado é "quais já coloquei".       */
+/*            (bin packing, atribuição de tarefas)                    */
+/*   MOLDE 3: a ORDEM importa (caminho/permutação), então o estado    */
+/*            precisa saber também onde estou agora. (TSP)            */
+/*                                                                    */
+/* PERGUNTAS QUE DEFINEM O QUE PREENCHER (responda antes de codar)    */
+/*   1. O que significa o bit i?              -> define a mask        */
+/*   2. O que eu guardo em dp[mask]?          -> define o Valor       */
+/*   3. Qual o valor do conjunto vazio?       -> define a base        */
+/*   4. O que significa "impossível"?         -> define o INF         */
+/*   5. Como eu saio de mask para um maior?   -> define a transição   */
+/*   6. Qual estado é a resposta?             -> quase sempre cheio   */
+/* ================================================================== */
+
+// ------------------------------------------------------------------
+// MOLDE 1: ITENS POR FORA (cada item traz um conjunto; cubra o alvo)
+// Padrão das vitaminas. Complexidade O(n * 2^bits).
+// ------------------------------------------------------------------
+void molde_itens_por_fora() {
+    int n;      // número de ITENS que vêm na entrada (sucos)
+    int bits;   // [PREENCHER] número de ELEMENTOS do conjunto (vitaminas)
+    cin >> n >> bits;
+
+    int estados = 1 << bits;      // 2^bits subconjuntos possíveis
+    int cheio = estados - 1;      // todos os bits ligados = "tenho tudo"
+
+    // dp[m] = [PREENCHER] menor custo para ter exatamente o conjunto m
+    //         (se o problema pedir outra coisa, troque o tipo e o min)
+    vector<ll> dp(estados, INF);
+
+    // [PREENCHER] valor do conjunto vazio (aqui: custar 0)
+    dp[0] = 0;
+
+    for (int i = 0; i < n; i++) {
+        ll custo;
+        cin >> custo;
+
+        // [PREENCHER] monte a máscara deste item:
+        // para cada elemento que o item contém, ligue o bit dele
+        int item_mask = 0;
+        // item_mask |= (1 << indice_do_elemento);
+
+        // para cada estado em que eu poderia estar ANTES de pegar o item
+        for (int j = 0; j < estados; j++) {
+            if (dp[j] == INF) {
+                continue; // estado inalcançável não gera nada
+            }
+
+            // [PREENCHER] como juntar: OU (|) se repetir elemento não conta
+            // duas vezes. Se o problema fosse de somar, não seria |.
+            int x = j | item_mask;
+
+            // [PREENCHER] custo de ir de j para x
+            dp[x] = min(dp[x], dp[j] + custo);
+        }
+    }
+
+    // [PREENCHER] estado final: normalmente "todos os bits ligados"
+    if (dp[cheio] == INF) {
+        cout << -1 << endl;
+    } else {
+        cout << dp[cheio] << endl;
+    }
+}
+
+// ------------------------------------------------------------------
+// MOLDE 2: ESTADOS POR FORA (coloco um item por vez, cada um 1 vez)
+// Padrão do bin packing. Complexidade O(2^n * n).
+// ------------------------------------------------------------------
+void molde_estados_por_fora() {
+    int n;
+    cin >> n;
+
+    // [PREENCHER] leia os dados de cada item, indexados de 0 a n-1
+    // (bit i da máscara = item i). Ex: vector<ll> w(n);
+    vector<ll> w(n);
+    for (int i = 0; i < n; i++) {
+        cin >> w[i];
+    }
+
+    // [PREENCHER] tipo do valor da dp.
+    //   um número só basta?  -> ll
+    //   preciso de mais info? -> pll (par). O min de pair compara o
+    //   first e depois o second, então coloque primeiro o que importa mais.
+    using Valor = pll;
+    Valor impossivel = {INF, INF};
+
+    vector<Valor> dp(1 << n, impossivel);
+
+    // [PREENCHER] valor do conjunto vazio (aqui: 1 grupo aberto, vazio)
+    dp[0] = {1, 0};
+
+    // laço de fora nos ESTADOS, em ordem crescente: quando chego em mask,
+    // todos os estados menores que levam até ele já foram processados
+    for (int mask = 0; mask < (1 << n); mask++) {
+
+        if (dp[mask] == impossivel) {
+            continue; // não dá para chegar aqui, não gera nada
+        }
+
+        // laço de dentro nos ITENS: 0 até n-1 (NÃO até 2^n)
+        for (int i = 0; i < n; i++) {
+
+            // item já colocado: não pode entrar de novo
+            if (mask & (1 << i)) {
+                continue;
+            }
+
+            // [PREENCHER] o que acontece ao colocar o item i no estado mask?
+            // Calcule o Valor do estado novo a partir de dp[mask] e dos
+            // dados do item i. Pergunta guia: "colocar o item i custa/muda
+            // o quê, e depende de algo além de mask?"
+            Valor novo = dp[mask];
+            // ... altere 'novo' aqui ...
+
+            // estado seguinte = mask com o item i (sempre maior que mask)
+            int prox = mask | (1 << i);
+
+            // [PREENCHER] min ou max, dependendo se é minimizar ou maximizar
+            dp[prox] = min(dp[prox], novo);
+        }
+    }
+
+    // [PREENCHER] resposta: dp do estado com todos os itens colocados
+    cout << dp[(1 << n) - 1].first << endl;
+}
+
+// ------------------------------------------------------------------
+// MOLDE 3: A ORDEM IMPORTA (caminho/permutação): dp[mask][last]
+// Padrão do TSP. Complexidade O(2^n * n^2).
+// ------------------------------------------------------------------
+void molde_com_ultimo() {
+    int n;
+    cin >> n;
+
+    // [PREENCHER] custo de ir de i para j (matriz n x n)
+    vector<vector<ll>> C(n, vector<ll>(n));
+    for (int i = 0; i

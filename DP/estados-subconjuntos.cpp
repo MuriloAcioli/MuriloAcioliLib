@@ -570,6 +570,97 @@ void molde_com_ultimo() {
 //----------------------
 
 
+//MOLDE 1
+
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+const ll INF = 1e18;
+
+int n;
+int bits = 3;                 // [PREENCHER] número de elementos (vitaminas)
+int cheio;                    // todos os bits ligados
+vector<int> item_mask;        // item_mask[i] = conjunto que o item i traz
+vector<ll> item_cost;         // item_cost[i] = custo do item i
+vector<ll> memo;              // memo[mask] = custo mínimo para completar; -1 = não calculado
+
+ll solve(int mask) {
+
+    // BASE: já tenho tudo, não falta custo nenhum
+    // [PREENCHER] valor de "não falta nada" (aqui: 0)
+    if (mask == cheio) {
+        return 0;
+    }
+
+    // MEMOIZAÇÃO
+    if (memo[mask] != -1) {
+        return memo[mask];
+    }
+
+    // [PREENCHER] valor neutro de quem minimiza: INF
+    ll ans = INF;
+
+    // tento cada item como o PRÓXIMO a ser comprado
+    for (int i = 0; i < n; i++) {
+
+        // [PREENCHER] como juntar: OU (vitamina repetida não conta duas vezes)
+        int prox = mask | item_mask[i];
+
+        // se o item não acrescenta nada, comprar não ajuda (e geraria ciclo
+        // na recursão, pois voltaria para o mesmo estado)
+        if (prox == mask) {
+            continue;
+        }
+
+        ll sub = solve(prox);
+
+        // se do estado seguinte é impossível terminar, não use este caminho
+        if (sub == INF) {
+            continue;
+        }
+
+        // [PREENCHER] combinar: custo do item + o que falta depois
+        ans = min(ans, item_cost[i] + sub);
+    }
+
+    memo[mask] = ans;
+    return ans;
+}
+
+int main() {
+    cin >> n;
+
+    cheio = (1 << bits) - 1;
+    item_mask.resize(n);
+    item_cost.resize(n);
+
+    for (int i = 0; i < n; i++) {
+        string juice;
+        cin >> item_cost[i] >> juice;
+
+        int mask = 0;
+        for (char c : juice) {
+            mask |= 1 << (c - 'A');
+        }
+        item_mask[i] = mask;
+    }
+
+    memo.assign(1 << bits, -1);
+
+    ll resp = solve(0);
+
+    if (resp == INF) {
+        cout << -1 << endl;
+    } else {
+        cout << resp << endl;
+    }
+
+    return 0;
+}
+        
+
+
 //MOLDE 2
 int n;
 vector<ll> memo; // memo[mask] = resposta do que FALTA a partir de mask; -1 = ainda não calculado

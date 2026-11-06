@@ -560,3 +560,98 @@ void molde_com_ultimo() {
     // [PREENCHER] custo de ir de i para j (matriz n x n)
     vector<vector<ll>> C(n, vector<ll>(n));
     for (int i = 0; i
+
+
+
+
+
+//---------------------
+//----RECURSIVO---------
+//----------------------
+
+
+//MOLDE 2
+int n;
+vector<ll> memo; // memo[mask] = resposta do que FALTA a partir de mask; -1 = ainda não calculado
+
+ll solve(int mask) {
+
+    // BASE: todos os itens já foram colocados, não falta nada.
+    // [PREENCHER] valor de "não falta nada":
+    //   contar formas -> 1  |  somar custo -> 0  |  existência -> true/1
+    if (mask == (1 << n) - 1) {
+        return 1;
+    }
+
+    // MEMOIZAÇÃO: se já calculei este estado, reaproveito
+    if (memo[mask] != -1) {
+        return memo[mask];
+    }
+
+    // [PREENCHER] valor neutro de quem acumula:
+    //   contar/somar -> 0  |  minimizar -> INF  |  maximizar -> -INF
+    ll ans = 0;
+
+    // Quem é o próximo a ser tratado?
+    //   se a ordem dos itens é fixa (um por vez), o próximo é
+    //   __builtin_popcount(mask), pois essa é a quantidade já tratada.
+    //   se qualquer item pode vir agora, tente todos os i fora de mask.
+    for (int i = 0; i < n; i++) {
+
+        // item já usado: não repete
+        if (mask & (1 << i)) {
+            continue;
+        }
+
+        // [PREENCHER] condição para este i ser permitido neste estado.
+        // Se não for permitido, pule com continue.
+
+        // vou para o estado maior e pergunto: "do jeito que ficou, o que falta?"
+        ll sub = solve(mask | (1 << i));
+
+        // [PREENCHER] como combinar:
+        //   contar formas -> ans += sub
+        //   minimizar     -> ans = min(ans, sub + custo)
+        //   maximizar     -> ans = max(ans, sub + ganho)
+        ans += sub;
+    }
+
+    memo[mask] = ans;
+    return ans;
+}
+
+int main() {
+    cin >> n;
+    memo.assign(1 << n, -1); // -1 funciona como "não calculado"
+    cout << solve(0) << endl; // começo no conjunto vazio
+    return 0;
+}
+
+
+
+//MOLDE 3
+
+
+
+ll memo[20][1 << 20]; // memo[last][mask]; começa com -1
+
+ll solve(int last, int mask) {
+    if (mask == (1 << n) - 1) {
+        return 0; // [PREENCHER] custo de terminar (ex: voltar ao início)
+    }
+    if (memo[last][mask] != -1) {
+        return memo[last][mask];
+    }
+
+    ll ans = INF;
+
+    for (int prox = 0; prox < n; prox++) {
+        if (mask & (1 << prox)) {
+            continue;
+        }
+        ans = min(ans, C[last][prox] + solve(prox, mask | (1 << prox)));
+    }
+
+    memo[last][mask] = ans;
+    return ans;
+}

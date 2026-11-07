@@ -743,6 +743,15 @@ ll solve(int last, int mask) {
         ans = min(ans, C[last][prox] + solve(prox, mask | (1 << prox)));
     }
 
+
+    // subconjuntos
+
+    
+    for(ll sub = mask; sub > 0; sub = (sub-1)&mask){
+        ans = max(ans, soma[sub] + solve(mask^sub));
+    }
+
+
     memo[last][mask] = ans;
     return ans;
 }

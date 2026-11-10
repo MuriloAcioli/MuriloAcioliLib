@@ -1,0 +1,34 @@
+// fast exp com mod
+
+long long power(long long base, long long exp, long long mod) {
+        long long res = 1;
+        base %= mod; // Garante que a base inicial e menor que o mod
+    
+        while (exp > 0) {
+            if (exp % 2 == 1) {
+                res = (res * base) % mod;
+            }
+            base = (base * base) % mod;
+            exp /= 2;
+        }
+        return res;
+    }
+
+//fast exp normal
+
+ll fexp(ll a, ll b){
+    ll ret = 1;
+    
+    ll pot = a; // a^1
+    for(ll bit = 0; (1LL<<bit) <= b; bit++){ //itera pelo bit
+        if(b & (1LL<<bit)){ //se b tem o bit aceso, multiplica por a^(2^bit)
+            ret = mod_mul(ret, pot);
+        }
+        pot = mod_mul(pot,pot);
+    }
+    
+    return ret;
+}
+```[cite: 30, 58]
+
+// ambos O(log(exp))

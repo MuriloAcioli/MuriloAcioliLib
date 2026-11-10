@@ -83,3 +83,17 @@ void sieve() {
         }
     }
 }
+
+// testar se é primo
+
+    bool isPrime(ll n){
+        if(n%2==0){
+            return false;
+        }
+        for(ll i=3;i*i <= n;i+=2){
+            if(n%i==0){
+                return false;
+            }
+        }
+        return true;
+    }

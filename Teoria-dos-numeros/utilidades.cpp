@@ -33,7 +33,7 @@ ll fexp(ll a, ll b){
 
 // ambos O(log(exp))
 
-// contar divisores
+// achar divisores
 
 // Complexidade Temporal: O(sqrt(n))
 // Complexidade Espacial: O(qntdivisores(n))
@@ -52,4 +52,34 @@ vector<int> getdivisors(int n) {
     }
 
     return divisors;
+}
+
+// contar divisores
+
+// Calcula a soma dos divisores de todos os números no intervalo 1 - LIM.
+// Complexidade Temporal: O(N log N)
+// Complexidade Espacial: O(N)
+
+long long sumDivisors[LIM];
+
+void sieve() {
+    for (int i = 1; i < LIM; i++) {
+        for (int j = i; j < LIM; j += i) {
+            sumDivisors[j] += i;
+        }
+    }
+}
+
+// Calcula a quantidade de divisores de todos os números no intervalo 1 - LIM.
+// Complexidade Temporal: O(N log N)
+// Complexidade Espacial: O(N)
+
+long long numDivisors[LIM];
+
+void sieve() {
+    for (int i = 1; i < LIM; i++) {
+        for (int j = i; j < LIM; j += i) {
+            numDivisors[j]++;
+        }
+    }
 }

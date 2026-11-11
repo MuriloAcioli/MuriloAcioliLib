@@ -16,6 +16,10 @@ long long power(long long base, long long exp, long long mod) {
 
 //fast exp normal
 
+ll mod_mul(ll a, ll b, ll mod) {
+    return (ll)((__int128)a * b % mod);
+}
+
 ll fexp(ll a, ll b){
     ll ret = 1;
     

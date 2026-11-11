@@ -108,6 +108,10 @@ typedef long long ll;
 
 ll fact[MAXN], invFact[MAXN];
 
+ll inv(ll n){
+    return power(n, MOD-2, MOD);
+}
+
 // O(MAXN * log(MOD))
 void precompute() {
     fact[0] = invFact[0] = 1;

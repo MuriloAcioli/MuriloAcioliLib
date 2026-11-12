@@ -87,3 +87,141 @@ ll solveDiceSum(ll n) {
     }
     return ans;
 }
+
+
+
+// exemplo, quantos caminhos de 1 até N
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef vector<vector<ll>> Matrix;
+
+const ll MOD = 1e9 + 7;
+
+Matrix multiply(const Matrix& A, const Matrix& B, ll mod = MOD) {
+    int n = A.size();
+    int m = B[0].size();
+    int p = A[0].size();
+    Matrix C(n, vector<ll>(m, 0));
+
+    for (int i = 0; i < n; i++) {
+        for (int k = 0; k < p; k++) {
+            if (A[i][k] == 0) continue;
+            for (int j = 0; j < m; j++) {
+                C[i][j] = (C[i][j] + A[i][k] * B[k][j]) % mod;
+            }
+        }
+    }
+    return C;
+}
+
+Matrix matPow(Matrix A, ll exp, ll mod = MOD) {
+    int k = A.size();
+    Matrix res(k, vector<ll>(k, 0));
+    for (int i = 0; i < k; i++) res[i][i] = 1;
+
+    while (exp > 0) {
+        if (exp % 2 == 1) res = multiply(res, A, mod);
+        A = multiply(A, A, mod);
+        exp /= 2;
+    }
+    return res;
+}
+
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    ll n,m,k;
+    cin>>n>>m>>k;
+
+    Matrix grid(n, vector<ll>(n,0));
+
+    for(ll i=0;i<m;i++){
+        ll a,b;
+        cin>>a>>b;
+        a--;
+        b--;
+        grid[a][b]++;
+    }
+
+    Matrix resp = matPow(grid, k, MOD);
+
+    cout<<resp[0][n-1];
+
+    return 0;
+}
+
+
+
+// exemplo graph paths 2
+// menor caminho de 1 até N
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef vector<vector<ll>> Matrix;
+
+const ll inf = 2e18;
+
+Matrix multiply(const Matrix& A, const Matrix& B) {
+    int n = A.size();
+    Matrix C(n, vector<ll>(n, inf));
+
+    for (int i = 0; i < n; i++) {
+        for (int k = 0; k < n; k++) {
+            if (A[i][k] == inf) continue;
+            for (int j = 0; j < n; j++) {
+                C[i][j] = (min(C[i][j], A[i][k] + B[k][j]));
+            }
+        }
+    }
+    return C;
+}
+
+Matrix matPow(Matrix A, ll exp) {
+
+    Matrix res = A;
+    exp--;
+
+    while (exp > 0) {
+        if (exp % 2 == 1) res = multiply(res, A);
+        A = multiply(A, A);
+        exp /= 2;
+    }
+    return res;
+}
+
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    ll n,m,k;
+    cin>>n>>m>>k;
+
+    Matrix adj(n, vector<ll>(n,inf));
+
+    for(ll i=0;i<m;i++){
+        ll a,b,c;
+        cin>>a>>b>>c;
+        a--;
+        b--;
+        adj[a][b] = min(c, adj[a][b]);
+    }
+
+    Matrix resp = matPow(adj, k);
+
+    if(resp[0][n-1] >= inf){
+        cout<<-1;
+    }
+    else{
+        cout<<resp[0][n-1];
+    }
+
+    return 0;
+}

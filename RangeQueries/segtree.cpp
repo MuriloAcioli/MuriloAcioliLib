@@ -94,3 +94,92 @@ void update(int i, ll val, int l = 0, int r = n - 1, int idx = 0) {
     else update(i, val, mid + 1, r, 2 * idx + 2);        // Caso contrário, atualiza apenas o filho direito
     seg[idx] = join(seg[2 * idx + 1], seg[2 * idx + 2]); // Na volta da recursão, recalcula o nó pai usando o filho alterado
 }
+
+
+// uso na main
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+ll join(ll a, ll b){
+    return min(a,b);
+}
+
+ll n;
+const ll maxn = 2e5 + 5;
+ll a[maxn];
+ll seg[4*maxn];
+ll inf = 1e18;
+
+void build(ll l=0, ll r=n-1, ll idx=0){
+    if(l==r){
+        seg[idx] = a[l];
+        return;
+    }
+    ll mid = (l+r)/2;
+    build(l, mid, 2*idx +1);
+    build(mid+1, r, 2*idx + 2);
+    seg[idx] = join(seg[2*idx +1], seg[2*idx + 2]);
+}
+
+ll query(ll L, ll R, ll l=0, ll r=n-1, ll idx=0){
+    if(R<l || L>r){
+        return inf;
+    }
+    if(L<=l && r<=R){
+        return seg[idx];
+    }
+    ll mid = (l+r)/2;
+    return join(query(L,R,l,mid,2*idx +1), query(L,R,mid+1,r,2*idx +2));
+}
+
+void update(ll i, ll val, ll l=0, ll r=n-1, ll idx=0){
+    if(l==r){
+        seg[idx] = val;
+        return;
+    }
+    ll mid = (l+r)/2;
+    if(i<=mid){
+        update(i, val, l, mid, 2*idx +1);
+    }
+    else{
+        update(i,val,mid+1,r,2*idx +2);
+    }
+    seg[idx] = join(seg[2*idx +1], seg[2*idx +2]);
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    ll q;
+    cin>>n>>q;
+
+    for(ll i=0;i<n;i++){
+        ll x;
+        cin>>x;
+        a[i] = x;
+    }
+
+    build();
+
+    while(q--){
+        ll t;
+        cin>>t;
+        if(t==1){
+            ll k,u;
+            cin>>k>>u;
+            update(k-1, u);
+        }
+        else{
+            ll a,b;
+            cin>>a>>b;
+            ll resp = query(a-1, b-1);
+            cout<<resp<<"\n";
+        }
+    }
+
+    return 0;
+}

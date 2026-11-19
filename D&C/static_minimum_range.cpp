@@ -130,3 +130,69 @@ int main(){
 
     return 0;
 }
+
+// ----------------
+// contar inversões
+// ----------------
+
+vector<int> a;            // Array de entrada
+long long inversions = 0; // Usa long long porque o máximo de inversões é n*(n-1)/2 (pode estourar int)
+
+// Junta dois vetores já ordenados ('left' e 'right') em um único vetor ordenado 'c' em O(n)
+vector<int> merge(const vector<int>& left, const vector<int>& right) {
+    vector<int> c;
+    int l = 0, r = 0; // Ponteiros para percorrer 'left' e 'right'
+
+    // Compara os menores elementos restantes de cada metade e insere o menor em 'c'
+    while (l < (int)left.size() && r < (int)right.size()) {
+        if (left[l] <= right[r]) {
+            c.push_back(left[l]);
+            l++;
+        } else {
+            c.push_back(right[r]);
+            r++;
+        }
+    }
+
+    // Copia o que sobrou de 'left' (caso 'right' tenha acabado primeiro)
+    while (l < (int)left.size()) {
+        c.push_back(left[l]);
+        l++;
+    }
+
+    // Copia o que sobrou de 'right' (caso 'left' tenha acabado primeiro)
+    while (r < (int)right.size()) {
+        c.push_back(right[r]);
+        r++;
+    }
+
+    return c;
+}
+
+// Ordena o intervalo a[l..r] e acumula as inversões encontradas
+void merge_sort(int l, int r) {
+    if (l >= r) return; // Caso base: intervalo vazio ou com 1 único elemento (0 inversões)
+
+    int m = (l + r) / 2;     // Ponto médio do intervalo
+    merge_sort(l, m);        // Ordena e conta inversões na metade esquerda [l..m]
+    merge_sort(m + 1, r);    // Ordena e conta inversões na metade direita [m+1..r]
+
+    // Copia as duas metades já ordenadas para vetores auxiliares
+    vector<int> left(a.begin() + l, a.begin() + m + 1);
+    vector<int> right(a.begin() + m + 1, a.begin() + r + 1);
+
+    // Conta quantos elementos de 'right' são menores que cada elemento 'x' de 'left'
+    int R = 0; // Ponteiro que avança apenas para frente em 'right' (Two Pointers)
+    for (int x : left) {
+        while (R < (int)right.size() && right[R] < x) {
+            R++; // Avança enquanto o elemento da direita for menor que 'x'
+        }
+        inversions += R; // Todos os 'R' primeiros elementos de 'right' formam inversão com 'x'
+    }
+
+    // Intercala as duas metades ordenadas e atualiza o array original 'a'
+    vector<int> c = merge(left, right);
+    for (int i = l; i <= r; i++) {
+        a[i] = c[i - l];
+    }
+}

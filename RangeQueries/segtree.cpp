@@ -28,8 +28,8 @@
  *      Por segurança, aloca-se 4 * N para evitar estouro de memória (SegFault).
  */
 //ll seg[4 * MAXN];
-
-
+ 
+ 
 /*
  * ============================================================================
  * O QUE É A FUNÇÃO 'join' E O ELEMENTO NEUTRO?
@@ -50,16 +50,38 @@
  *    - MDC:    join(a, b) = gcd(a, b)   | Neutro = 0
  *    - XOR:    join(a, b) = a ^ b       | Neutro = 0
  */
+ 
+/*
+ * ============================================================================
+ * COMPLEXIDADES (n = tamanho do array, q = número de operações)
+ * ============================================================================
+ *
+ *    join(a, b) : O(1)        (para soma/min/max/gcd/xor; se o nó for uma
+ *                              struct, é O(1) enquanto a combinação for O(1))
+ *    build()    : O(n)        (2n - 1 nós, cada um visitado uma vez, join O(1))
+ *    query(L,R) : O(log n)    (em cada nível visita no máximo ~4 nós; só desce
+ *                              nos nós parcialmente cobertos)
+ *    update(i,v): O(log n)    (desce por um único caminho raiz -> folha e
+ *                              recalcula os pais na volta)
+ *
+ *    Memória    : O(n)        (vetor com 4 * n posições)
+ *    Total      : O(n + q log n)
+ *
+ *    Se a operação do join custar O(k) em vez de O(1), multiplique: build vira
+ *    O(n * k) e query/update viram O(k log n).
+ */
 const ll NEUTRAL = 0; // Alterar conforme o problema (ex: INF para mínimo)
+// Complexidade: O(1)
 ll join(ll a, ll b) {
     return a + b;     // Alterar conforme o problema (ex: min(a, b))
 }
-
-
+ 
+ 
 // -------------------------------------------
 // segment-tree para dynamic range min queries
 // -------------------------------------------
-
+ 
+// Complexidade: O(n) -> visita cada um dos ~2n nós uma única vez, com join O(1)
 // [l, r]: intervalo do array que o nó atual 'idx' representa (começa na raiz idx = 0 cobrindo [0, n - 1])
 void build(int l = 0, int r = n - 1, int idx = 0) {
     if (l == r) {
@@ -71,7 +93,8 @@ void build(int l = 0, int r = n - 1, int idx = 0) {
     build(mid + 1, r, 2 * idx + 2);                      // Constrói recursivamente o filho da direita [mid + 1, r]
     seg[idx] = join(seg[2 * idx + 1], seg[2 * idx + 2]); // Combina as respostas dos dois filhos para preencher o nó pai
 }
-
+ 
+// Complexidade: O(log n) -> a altura da árvore é log n e, por nível, no máximo ~4 nós são visitados
 // [L, R]: intervalo pedido na consulta | [l, r]: intervalo coberto pelo nó atual 'idx'
 ll query(int L, int R, int l = 0, int r = n - 1, int idx = 0) {
     if (R < l || L > r) return 0;          // Totalmente fora de [L, R]: retorna o elemento neutro (ex: 0 p/ soma, INF p/ min)
@@ -82,7 +105,8 @@ ll query(int L, int R, int l = 0, int r = n - 1, int idx = 0) {
         query(L, R, mid + 1, r, 2 * idx + 2)   // Busca a parte relevante no filho da direita
     );
 }
-
+ 
+// Complexidade: O(log n) -> desce por um único caminho raiz -> folha (uma chamada recursiva por nível)
 // i: índice do array a ser alterado | val: novo valor | [l, r]: intervalo do nó atual 'idx'
 void update(int i, ll val, int l = 0, int r = n - 1, int idx = 0) {
     if (l == r) {

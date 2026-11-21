@@ -207,3 +207,19 @@ int main(){
 
     return 0;
 }
+
+
+// encontrar no de psum o primeiro indice com soma >= k
+
+ll query(ll k, ll l=0, ll r=n-1, ll idx=0){
+    if(l==r){
+        return l;
+    }
+    ll mid = (l+r)/2;
+    ll esq = 2*idx + 1;
+    ll dir = 2*idx + 2;
+    if(seg[esq] >= k){
+        return query(k, l, mid, esq);
+    }
+    return query(k-seg[esq], mid+1, r, dir);
+}

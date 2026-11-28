@@ -32,3 +32,14 @@ bool search_trie(const string& s) {
     }
     return terminal_node[curr]; // Só é true se uma palavra realmente terminar aqui
 }
+
+// Retorna quantas palavras inseridas começam com o prefixo 'p' - O(|p|)
+int count_prefix(const string& p) {
+    int curr = 0;
+    for (char c : p) {
+        int idx = c - 'a';
+        if (trie[curr][idx] == 0) return 0; // Nenhuma palavra tem esse prefixo
+        curr = trie[curr][idx];
+    }
+    return qtd_prefixo[curr]; // Quantidade exata de palavras que passaram por esse nó
+}

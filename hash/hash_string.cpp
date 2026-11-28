@@ -74,3 +74,80 @@ struct StringHash {
    3. Comparar qualquer pedaço [l, r] do texto com o padrão em O(1):
       if (hs.get(l, r) == hash_padrao) { ... }
 ============================================================================ */
+
+
+// exemplo string matching
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+static const ll p1 = 31, p2 = 37;
+static const ll m1 = 1e9 + 33, m2 = 1e9 + 93;
+
+ll n;
+vector<ll> pref1, pref2;
+vector<ll> pow1, pow2;
+
+void StringHash(const string& s){
+    n = s.size();
+    pref1.assign(n+1, 0);
+    pref2.assign(n+1, 0);
+    pow1.assign(n+1, 1);
+    pow2.assign(n+1, 1);
+
+    for(ll i=0;i<n;i++){
+        ll val = s[i] - 'a' + 1;
+
+        pref1[i+1] = (pref1[i] * p1 + val)%m1;
+        pref2[i+1] = (pref2[i] * p2 + val)%m2;
+
+        pow1[i+1] = (pow1[i]*p1)%m1;
+        pow2[i+1] = (pow2[i]*p2)%m2;
+    }
+}
+
+pair<ll, ll> get(ll l, ll r){
+    ll len = r-l+1;
+    ll h1 = (pref1[r+1] - (pref1[l]*pow1[len])%m1 + m1)%m1;
+    ll h2 = (pref2[r+1] - (pref2[l]*pow2[len])%m2 + m2)%m2;
+
+    return {h1,h2};
+}
+
+int main(){
+
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    string a,b;
+    cin>>a>>b;
+
+    StringHash(b);
+
+    pair<ll,ll> pattern = get(0,b.size()-1);
+
+    StringHash(a);
+
+    ll cont = 0;
+
+    ll i = 0;
+    ll j = b.size() - 1;
+
+    if(b.size() > a.size()){
+        cout<<0;
+        return 0;
+    }
+
+    while(j < a.size()){
+        if(get(i,j) == pattern){
+            cont++;
+        }
+        i++;
+        j++;
+    }
+
+    cout<<cont;
+
+    return 0;
+}

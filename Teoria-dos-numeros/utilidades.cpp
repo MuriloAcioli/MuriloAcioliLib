@@ -183,3 +183,29 @@ vector<pair<int, int>> getprimes(int n) {
 
     return primes;
 }
+
+
+// testa se N é combinação linear de A e B
+
+bool test(ll n, ll a, ll b){
+
+    ll m = n;
+
+    while(true){
+        ll r = m;
+
+        while(r % b == 0){
+            r /= b;
+        }
+
+        if(r == 1){
+            return true;
+        }
+
+        if(m % a != 0){
+            return false;
+        }
+
+        m /= a;
+    }
+}

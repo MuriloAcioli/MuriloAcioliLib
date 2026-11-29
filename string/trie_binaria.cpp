@@ -46,3 +46,24 @@ int max_xor(int x) {
     }
     return ans;
 }
+
+
+// 3. Maior XOR - O(30)
+int max_xor(int x) {
+    int curr = 0;
+    int ans = 0;
+    for (int i = 29; i >= 0; i--) {
+        int bit = (x >> i) & 1;
+        int oposto = 1 - bit;
+
+        // Só pode ir pelo oposto se o filho existir E tiver pelo menos 1 número ativo (qtd > 0)
+        int filho_oposto = trie[curr][oposto];
+        if (filho_oposto != 0 && qtd[filho_oposto] > 0) {
+            ans |= (1 << i);
+            curr = filho_oposto;
+        } else {
+            curr = trie[curr][bit];
+        }
+    }
+    return ans;
+}

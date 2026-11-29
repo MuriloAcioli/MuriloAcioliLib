@@ -185,7 +185,7 @@ vector<pair<int, int>> getprimes(int n) {
 }
 
 
-// testa se N é combinação linear de A e B
+// testa se N é  A^x . B^y
 
 bool test(ll n, ll a, ll b){
 
@@ -208,4 +208,15 @@ bool test(ll n, ll a, ll b){
 
         m /= a;
     }
+}
+
+// testa se N é combinação linear
+
+bool test(ll n, ll a, ll b){
+
+    if(n % __gcd(a, b) == 0){
+        return true;
+    }
+
+    return false;
 }

@@ -15,6 +15,17 @@ void insert_bin(int x) {
             trie[curr][bit] = nodes++;
         }
         curr = trie[curr][bit];
+        qtd[curr]--;
+    }
+}
+
+// 2. Remover - O(30) (garanta que 'x' realmente está na Trie antes de remover)
+void remove_bin(int x) {
+    int curr = 0;
+    for (int i = 29; i >= 0; i--) {
+        int bit = (x >> i) & 1;
+        curr = trie[curr][bit];
+        qtd[curr]--; // Apenas decrementa o contador!
     }
 }
 

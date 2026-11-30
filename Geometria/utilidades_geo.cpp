@@ -354,7 +354,10 @@ void radialSort(vector<Point>& pts, Point O = Point(0, 0)) {
     });
 }
 
-
+// Devolve o menor angulo entre A e B em radianos [0, PI]
+double angle(Point A, Point B) {
+    return atan2((double)abs(cross(Point(0, 0), A, B)), (double)dot(A, B));
+}
 
 // ----------------------------------------------------------------------------
 //  EXEMPLO DE USO / TESTE RAPIDO

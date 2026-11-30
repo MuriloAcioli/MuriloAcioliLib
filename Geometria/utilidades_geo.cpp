@@ -290,6 +290,73 @@ string classify(vector<Point> pts) {
 }
 
 // ----------------------------------------------------------------------------
+//  6.5 PONTOS INTEIROS NA BORDA E DENTRO - Teorema de Pick  (Dia 4)
+// ----------------------------------------------------------------------------
+//  Conta quantos pontos de coordenadas INTEIRAS existem exatamente sobre a
+//  borda de um poligono simples (vertices inteiros).
+//  Formula: cada aresta AB tem gcd(|dx|, |dy|) pontos inteiros (incluindo A,
+//  excluindo B, para nao contar vertices duas vezes).
+ll boundaryPoints(vector<Point>& p) {
+    ll b = 0; int n = p.size();
+    for (int i = 0; i < n; i++) {
+        int j = (i + 1) % n;
+        b += gcd(abs(p[j].x - p[i].x), abs(p[j].y - p[i].y));
+    }
+    return b;
+}
+
+//  Teorema de Pick: Area = I + B/2 - 1  =>  I = (2*Area - B + 2) / 2.
+//  Retorna {pontos_estritamente_dentro, pontos_na_borda}.
+//  >>> ARMADILHA: se coords forem grandes (~1e9), troque area2(p) por
+//      (lll)absll(area2_big(p)) para nao dar overflow antes de dividir por 2. <<<
+pair<ll, ll> latticePoints(vector<Point>& p) {
+    ll a2 = abs(area2(p));
+    ll b = boundaryPoints(p);
+    ll inside = (a2 - b + 2) / 2;
+    return {inside, b};
+}
+
+// ----------------------------------------------------------------------------
+//  8.5 SWEEP RADIAL - Ordenacao Angular Anti-Horaria  (Dia 5)
+// ----------------------------------------------------------------------------
+//  Ideia: ordena pontos ao redor de um pivo O de 0 a 360 graus (comecando do
+//  eixo X positivo -> direita -> e girando CCW) sem usar atan2 (zero erro de
+//  precisao de double).
+//
+//  Divide o plano em duas metades para o cross nao se confundir acima de 180:
+//    0 -> [0, 180) graus (metade de cima + eixo X positivo)
+//    1 -> [180, 360) graus (metade de baixo + eixo X negativo)
+int half(Point p) {
+    return p.y < 0 || (p.y == 0 && p.x < 0);
+}
+
+//  Comparador para ordenar vetores em torno da ORIGEM (0,0).
+//  >>> ARMADILHA: NUNCA deixe o proprio pivo (0,0) dentro do vetor! <<<
+bool cmpAng(Point p, Point q) {
+    int hp = half(p), hq = half(q);
+    if (hp != hq) return hp < hq;
+    return cross(Point(0, 0), p, q) > 0;
+    // Se precisar desempatar colineares pela distancia ao pivo:
+    // ll c = cross(Point(0, 0), p, q);
+    // if (c != 0) return c > 0;
+    // return dist2(Point(0, 0), p) < dist2(Point(0, 0), q);
+}
+
+//  Ordena 'pts' em torno de um pivo 'O' qualquer (padrao: origem).
+//  DICA: se for usar two pointers circular (janela de angulo), duplique o
+//  vetor apos ordenar: pts.insert(pts.end(), pts.begin(), pts.end());
+void radialSort(vector<Point>& pts, Point O = Point(0, 0)) {
+    sort(pts.begin(), pts.end(), [&](Point a, Point b) {
+        Point p = a - O, q = b - O;
+        int hp = half(p), hq = half(q);
+        if (hp != hq) return hp < hq;
+        return cross(Point(0, 0), p, q) > 0;
+    });
+}
+
+
+
+// ----------------------------------------------------------------------------
 //  EXEMPLO DE USO / TESTE RAPIDO
 // ----------------------------------------------------------------------------
 int main() {

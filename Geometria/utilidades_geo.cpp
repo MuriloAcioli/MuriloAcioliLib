@@ -359,6 +359,36 @@ double angle(Point A, Point B) {
     return atan2((double)abs(cross(Point(0, 0), A, B)), (double)dot(A, B));
 }
 
+
+// ----------------------------------------------------------------------------
+//  COMPARACAO EXATA DE MENOR ANGULO ENTRE PARES DE VETORES  (O(1), sem double)
+// ----------------------------------------------------------------------------
+//  Retorna true se o menor angulo nao-orientado entre (a, b) for ESTRITAMENTE
+//  MENOR que o menor angulo entre (c, d), considerando angulos em [0, PI].
+//
+//  Logica matematica:
+//    Como cos(theta) eh estritamente decrescente em [0, PI], menor angulo
+//    equivale a MAIOR cos(theta) = dot(u, v) / (|u| * |v|).
+//    1) Compara primeiro o sinal do dot (agudo > reto > obtuso).
+//    2) Se tiverem o mesmo sinal, eleva ao quadrado e multiplica cruzado
+//       para evitar raiz quadrada e divisao:
+//         s1 * d1^2 * |c|^2 * |d|^2  >  s2 * d2^2 * |a|^2 * |b|^2
+//       (manter o sinal s1/s2 preserva a ordem correta quando ambos sao obtusos).
+//
+//  Requer: typedef __int128 lll; (valores chegam a ~10^33 para coords <= 10^4).
+// ----------------------------------------------------------------------------
+bool smallerAngle(Point a, Point b, Point c, Point d) {
+    lll d1 = dot(a, b), d2 = dot(c, d);
+    int s1 = (d1 > 0) - (d1 < 0);
+    int s2 = (d2 > 0) - (d2 < 0);
+    if (s1 != s2) return s1 > s2;
+
+    lll len1 = (lll)dist2(a) * dist2(b);
+    lll len2 = (lll)dist2(c) * dist2(d);
+    return s1 * d1 * d1 * len2 > s2 * d2 * d2 * len1;
+}
+
+
 // ----------------------------------------------------------------------------
 //  EXEMPLO DE USO / TESTE RAPIDO
 // ----------------------------------------------------------------------------

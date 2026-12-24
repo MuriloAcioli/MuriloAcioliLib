@@ -9,6 +9,7 @@ typedef long long ll;
 bool compara(int x, int y){
     //se estiver na ordem certa, return true
     //caso contrário, return false
+    // nao colocar >= !!!
     return x > y;       // exemplo: decrescente
 }
 
